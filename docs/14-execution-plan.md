@@ -61,8 +61,10 @@ P0 product contract + protected paths
 | P0.1 | Product spec и execution plan | drift-lead + product-spec | — |
 | P0.2 | Независимая review плана | reviewer | P0.1 |
 | P1.1 | Battle viewport без forced scroll | mobile-ux | P0.2 |
-| P2.1 | Skippable save-safe onboarding | mobile-ux + core-systems | P1.1 |
-| P3.1 | Fixed-seed balance lab | core-systems + content-balance + qa-release | P2.1 |
+| P2.1 | Persisted ordered onboarding state | core-systems | P1.1 |
+| P2.2 | Skippable first-combat onboarding | mobile-ux | P2.1 |
+| P2.3 | Route/reward contextual guidance | mobile-ux | P2.2 |
+| P3.1 | Fixed-seed balance lab | core-systems + content-balance + qa-release | P2.3 |
 | P4.1 | Data-driven events | content-balance | P3.1 |
 | P4.2 | Normal enemies, elites, boss variants | content-balance + core-systems | P4.1 |
 | P5.1 | Asset manifest и runtime presentation | pixel-art-director → presentation | P1.1, P2.1 |
@@ -146,7 +148,7 @@ npm run build
 
 - **P0:** product contract, protected paths, ownership, baseline и independent plan review зафиксированы.
 - **P1:** P1.1 criteria и browser evidence приняты reviewer. Реализовано 2026-07-24: 390×844 scrollWidth/scrollHeight = 390/844, End Turn bottom = 768px, exact select → cancel → target-confirm подтверждён; protected map paths не менялись.
-- **P2:** 5–7 save-safe, skippable onboarding steps покрывают first combat и route/reward loop. Foundation accepted 2026-07-24: serialized ordered progress, skip/replay and legacy-state normalisation are in `metaStore`; UI binding remains P2.1.
+- **P2:** P2.1 foundation, P2.2 first-combat и P2.3 route/reward guidance вместе образуют 5–7 save-safe, skippable contextual steps. Foundation accepted 2026-07-24: serialized ordered progress, skip/replay and legacy-state normalisation are in `metaStore`; first UI binding remains P2.2.
 - **P3:** fixed seeds, named decks, boss scenarios, result log и change log существуют; balance claims имеют run evidence.
 - **P4:** content additions проходят recipes, deterministic tests и balance scenarios; второй акт не начинается до стабильности акта 1.
 - **P5:** asset brief предшествует asset creation; каждый feedback имеет real event source и reduced-motion fallback.
