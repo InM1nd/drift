@@ -146,11 +146,11 @@ npm run build
 
 - **P0:** product contract, protected paths, ownership, baseline и independent plan review зафиксированы.
 - **P1:** P1.1 criteria и browser evidence приняты reviewer. Реализовано 2026-07-24: 390×844 scrollWidth/scrollHeight = 390/844, End Turn bottom = 768px, exact select → cancel → target-confirm подтверждён; protected map paths не менялись.
-- **P2:** 5–7 save-safe, skippable onboarding steps покрывают first combat и route/reward loop.
+- **P2:** 5–7 save-safe, skippable onboarding steps покрывают first combat и route/reward loop. Foundation accepted 2026-07-24: serialized ordered progress, skip/replay and legacy-state normalisation are in `metaStore`; UI binding remains P2.1.
 - **P3:** fixed seeds, named decks, boss scenarios, result log и change log существуют; balance claims имеют run evidence.
 - **P4:** content additions проходят recipes, deterministic tests и balance scenarios; второй акт не начинается до стабильности акта 1.
 - **P5:** asset brief предшествует asset creation; каждый feedback имеет real event source и reduced-motion fallback.
-- **P6:** critical E2E journey, PWA/device matrix, offline/install/resume, performance/contrast и quality gates выполнены; E2E явно закрепляет mobile select → cancel → target-confirm regression scenario из P1.1.
+- **P6:** critical E2E journey, PWA/device matrix, offline/install/resume, performance/contrast и quality gates выполнены; E2E явно закрепляет mobile select → cancel → target-confirm regression scenario из P1.1 и реальную `idbStorage → persist.rehydrate()` migration legacy `drift-meta-v1` save without onboarding.
 - **P7:** external playtest evidence проверено; reviewer даёт accepted / accepted-with-follow-up / blocked / rejected, но не самооценка implementer.
 
 ---
