@@ -1154,6 +1154,107 @@
   }
 }
 
+@media (max-width: 40rem) {
+  .pixel-combat-screen {
+    height: 100dvh;
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    overflow: hidden;
+  }
+
+  .pixel-combat-screen .pixel-combat-stage {
+    min-height: 0;
+  }
+
+  .pixel-combat-screen .pixel-cockpit {
+    gap: 0.35rem;
+    padding: 0.4rem 0.55rem calc(0.45rem + env(safe-area-inset-bottom));
+  }
+
+  .pixel-combat-screen .pixel-player-panel {
+    grid-template-columns: 4.15rem minmax(0, 1fr);
+    gap: 0.35rem;
+    padding: 0.35rem;
+  }
+
+  .pixel-combat-screen .pixel-player-avatar {
+    width: 4.15rem;
+    min-height: 4.15rem;
+  }
+
+  .pixel-combat-screen .pixel-player-avatar .combat-sprite {
+    width: 4rem;
+    height: 4rem;
+  }
+
+  .pixel-combat-screen .pixel-player-vitals {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.22rem;
+  }
+
+  .pixel-combat-screen .pixel-meter {
+    gap: 0.12rem;
+    padding: 0.22rem;
+  }
+
+  .pixel-combat-screen .pixel-meter-label {
+    font-size: 0.42rem;
+  }
+
+  .pixel-combat-screen .pixel-meter-value {
+    font-size: 0.7rem;
+  }
+
+  .pixel-combat-screen .pixel-meter-value small {
+    display: none;
+  }
+
+  .pixel-combat-screen .pixel-meter-track {
+    height: 5px;
+  }
+
+  .pixel-combat-screen .pixel-combat-toolbar {
+    flex-direction: row;
+    align-items: center;
+    padding: 0.35rem;
+  }
+
+  .pixel-combat-screen .pixel-toolbar-left,
+  .pixel-combat-screen .pixel-toolbar-right {
+    gap: 0.25rem;
+  }
+
+  .pixel-combat-screen .pixel-hand-row .card {
+    width: 8rem;
+    min-height: 6.7rem;
+  }
+
+  .pixel-combat-screen .pixel-end-turn {
+    align-self: stretch;
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+  }
+
+  .pixel-combat-screen .pixel-battle-log {
+    padding: 0.3rem 0.4rem;
+  }
+
+  .pixel-combat-screen .pixel-log-title {
+    margin-bottom: 0.15rem;
+  }
+
+  .pixel-combat-screen .pixel-battle-log .log-lines {
+    max-height: 1.4rem;
+    padding-block: 0.2rem;
+  }
+
+  .pixel-combat-screen .pixel-enemy-sprite-wrap .sprite--core-guardian {
+    width: 10rem;
+    height: 10rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .enemy,
 .card,

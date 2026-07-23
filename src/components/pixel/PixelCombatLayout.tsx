@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, MouseEvent, ReactNode } from "react";
 import type { CombatState, EnemyCombatantState } from "../../engine/combatState";
 import { getCardById } from "../../data/cards";
 import { getInjectorById } from "../../data/injectors";
@@ -40,6 +40,7 @@ interface PixelCombatLayoutProps {
   onCardBlur: () => void;
   onCardMouseEnter: (index: number) => void;
   onCardMouseLeave: () => void;
+  onCancelSelection: () => void;
   onEndTurn: () => void;
   cardEffectiveCost: (cardId: string, combat: CombatState) => number;
   intentForEnemy: (enemy: EnemyCombatantState, combat: CombatState) => { icon: ReactNode; text: ReactNode } | null;
@@ -67,6 +68,7 @@ export function PixelCombatLayout({
   onCardBlur,
   onCardMouseEnter,
   onCardMouseLeave,
+  onCancelSelection,
   onEndTurn,
   cardEffectiveCost,
   intentForEnemy,
@@ -75,8 +77,16 @@ export function PixelCombatLayout({
   const activeEnemyCount = combat.enemies.filter((enemy) => enemy.hp > 0).length;
   const targetingText = targetingActive ? `Цель для: ${selectedAction}` : selectedAction;
 
+  function handleBackgroundClick(event: MouseEvent<HTMLDivElement>) {
+    if (event.target instanceof Element && event.target.closest("button, a, summary, [role='button']")) return;
+    onCancelSelection();
+  }
+
   return (
-    <div className={`combat-screen pixel-combat-screen${lowHull ? " low-hull" : ""}`}>
+    <div
+      className={`combat-screen pixel-combat-screen${lowHull ? " low-hull" : ""}`}
+      onClick={handleBackgroundClick}
+    >
       <header className="pixel-combat-header pixel-panel">
         <PixelMedallion>Ход {String(combat.turn + 1).padStart(2, "0")}</PixelMedallion>
         <span className="pixel-combat-sector">{nodeLabel}</span>
@@ -224,9 +234,9 @@ export function PixelCombatLayout({
                 <button
                   aria-describedby={`card-tooltip-${index}`}
                   aria-pressed={isSelected}
-                  className={`card${isSelected ? " selected" : ""}${inspectedCardIndex === index ? " inspected" : ""}${
-                    isInsufficient ? " insufficient" : ""
-                  }`}
+                  className={`card${isSelected ? " selected inspected" : ""}${
+                    inspectedCardIndex === index && !isSelected ? " inspected" : ""
+                  }${isInsufficient ? " insufficient" : ""}`}
                   disabled={!isPlayerTurn}
                   key={`${cardId}-${index}`}
                   onBlur={onCardBlur}
@@ -256,7 +266,11 @@ export function PixelCombatLayout({
                   <span className="card-tooltip" id={`card-tooltip-${index}`} role="tooltip">
                     <strong>{card.name}</strong>
                     <span>{card.description}</span>
-                    <small>Нажатие активирует Протокол</small>
+                    <small>
+                      {isSelected
+                        ? "Тап по цели: применить · повторный тап: отменить"
+                        : "Тап: выбрать или применить Протокол"}
+                    </small>
                   </span>
                 </button>
               );

@@ -9,7 +9,7 @@ Canonical rules for any agent working in this repo (Claude Code, Cursor, Codex, 
 ## Project identity
 
 - **Stack:** Vite + React 19 + TypeScript, no SSR/Next.js. Combat state: XState (`src/engine/combatMachine.ts`). Run state: Zustand + persist (`src/state/runStore.ts`, `src/state/metaStore.ts`). PWA via `vite-plugin-pwa`. Saves in IndexedDB.
-- **Source of truth for game design/architecture:** [`docs/00-index.md`](docs/00-index.md) and the numbered docs it links (01–12). Read the relevant chapter before touching that area — don't infer game rules from code alone, and don't infer them from this file either; this file only covers cross-cutting engineering discipline.
+- **Source of truth for game design/architecture:** [`docs/00-index.md`](docs/00-index.md) and every numbered document it links (currently 01–14). Read the relevant chapter before touching that area — don't infer game rules from code alone, and don't infer them from this file either; this file only covers cross-cutting engineering discipline.
 - **Content checklist** (new card/enemy/module/injector/map-node-type/event): [`docs/12-content-recipes.md`](docs/12-content-recipes.md) is the only checklist — don't reinvent it, don't duplicate it here.
 
 ## Absolute rules

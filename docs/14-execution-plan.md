@@ -1,0 +1,158 @@
+[← Индекс](00-index.md)
+
+# 14 · Execution plan
+
+## PHASE_0_EXECUTION_PLAN
+
+### Baseline и защита дерева
+
+Базовая проверка на 2026-07-24 зелёная:
+
+```text
+npx tsc --noEmit -p tsconfig.app.json
+npm test                    # 10 files, 94 tests
+npx oxlint src
+npm run build               # PWA precache 3004.53 KiB
+```
+
+Следующие пользовательские изменения защищены. Их нельзя менять, откатывать, форматировать, перемещать или передавать агентам без явного нового разрешения:
+
+| Путь | Состояние | Сводка |
+|---|---|---|
+| `docs/10-style-pixel.md` | unstaged | 3 additions / 5 deletions: shared map chrome и scrollable map frame |
+| `src/components/pixel/PixelLayout.css` | unstaged | 100 additions / 51 deletions: map header/frame/route/SVG connections |
+| `src/components/pixel/PixelMapLayout.tsx` | unstaged | 108 additions / 22 deletions: map interaction и route lines |
+| `src/assets/pixel/map-frame.png` | staged deletion | пользовательское удаление |
+| `src/assets/pixel/map-header.png` | staged deletion | пользовательское удаление |
+
+### Реестр агентов
+
+| Роль | Model / effort | Права | Назначение |
+|---|---|---|---|
+| `drift-lead` | gpt-5.6 / ultra | write | зависимости, приёмка, scope |
+| `product-spec` | gpt-5.6 / high | write | product contract и решения |
+| `mobile-ux` | gpt-5.6 / high | write | 390×844, touch, onboarding, a11y |
+| `pixel-art-director` | gpt-5.6 / high | write | audit → asset brief → pixel assets |
+| `presentation` | gpt-5.6 / high | write | реальные event hooks, motion, SFX, reduced motion |
+| `core-systems` | gpt-5.6 / high | write | engine, XState, RNG, saves |
+| `content-balance` | gpt-5.6 / high | write | content batches и balance lab |
+| `qa-release` | gpt-5.6 / high | write | E2E, PWA, devices, release gate |
+| `reviewer` | gpt-5.6 / high | read-only | независимая приёмка |
+| `scout` | gpt-5.6-terra / medium | read-only | discovery и ownership |
+| `docs-maintainer` | gpt-5.6-terra / medium | write | canonical docs после приёмки |
+
+Максимум одновременно: три дочерних агента. Параллельно разрешены только discovery, review, asset inventory и независимые worktrees с непересекающимися ownership.
+
+### Фазы и зависимости
+
+```text
+P0 product contract + protected paths
+  → P1 mobile combat
+  → P2 contextual onboarding
+  → P3 balance lab
+  → P4 events → normals → elites → boss variants
+  → P5 presentation
+  → P6 E2E/PWA/device release gate
+  → P7 closed playtest / release candidate
+```
+
+| ID | Результат | Владелец | Зависит от |
+|---|---|---|---|
+| P0.1 | Product spec и execution plan | drift-lead + product-spec | — |
+| P0.2 | Независимая review плана | reviewer | P0.1 |
+| P1.1 | Battle viewport без forced scroll | mobile-ux | P0.2 |
+| P2.1 | Skippable save-safe onboarding | mobile-ux + core-systems | P1.1 |
+| P3.1 | Fixed-seed balance lab | core-systems + content-balance + qa-release | P2.1 |
+| P4.1 | Data-driven events | content-balance | P3.1 |
+| P4.2 | Normal enemies, elites, boss variants | content-balance + core-systems | P4.1 |
+| P5.1 | Asset manifest и runtime presentation | pixel-art-director → presentation | P1.1, P2.1 |
+| P6.1 | E2E, PWA, device, performance gates | qa-release | P2.1, P5.1 |
+| P7.1 | Closed playtest и RC decision | drift-lead + reviewer | P3–P6 |
+
+### Ownership matrix
+
+| Файлы / зона | Единственный write owner | Запрещено |
+|---|---|---|
+| `CombatScreen.tsx`, `PixelCombatLayout.tsx`, `CombatScreen.css`, `docs/02-combat.md`, onboarding UI | mobile-ux | параллельные presentation/design edits до P1/P2 acceptance |
+| `src/engine/**`, `src/state/**`, engine tests | core-systems | layout/art changes |
+| `src/data/**`, `mapGenerator.ts`, content docs | content-balance | новые primitives без review |
+| `src/assets/**`, visual asset manifest | pixel-art-director | runtime state wiring |
+| animation/audio event hooks | presentation | combat formulas/RNG |
+| E2E/tests/release docs | qa-release | broad production UI refactor |
+| canonical docs after acceptance | docs-maintainer | behavior changes |
+| protected map paths above | user only | any agent |
+
+### Visual and HUD decisions
+
+Pixel Trophy/Abyssal Cathedral remains the sole visual language: existing palette, 4px grid, 3px outline, stepped corners and DOM text/values. No replacement style or generic HUD assets are allowed.
+
+Before any new asset production, `pixel-art-director` must publish an asset brief. First priority is not raster art: mobile first-frame hierarchy. After P1/P2 acceptance, the first production package is pixel intent glyphs, a target marker and onboarding beacon. Existing sprite canvases remain 64/96/160; numbers, meters, callouts, focus and targeting stay DOM/CSS/SVG. `presentation` consumes state deltas or typed events, never parsed Russian log strings; every feedback has a reduced-motion equivalent.
+
+## Первый implementation task contract
+
+### Task ID and title
+
+**P1.1 — 390×844 battle viewport без forced page scroll**
+
+### Owner
+
+`mobile-ux`, gpt-5.6, high. До начала implementation `reviewer` принимает этот plan.
+
+### Objective
+
+На 390×844 игрок одновременно понимает intent/HP/Shield/Charge, выбирает карту, выбирает цель и завершает ход без page-level vertical scroll между сценой, рукой и End Turn. Контракт touch: первый тап выбирает карту и показывает её детали/валидные цели; повторный тап по выбранной карте или тап вне карты отменяет выбор; следующий тап по валидной цели разыгрывает карту. Это соответствует `docs/02-combat.md`; отдельный tap-to-inspect перед выбором не допускается.
+
+### Owned files
+
+- `src/components/CombatScreen.tsx`
+- `src/components/pixel/PixelCombatLayout.tsx`
+- `src/components/CombatScreen.css`
+- `docs/02-combat.md` — узкая фиксация реализованного touch и mobile viewport contract в том же шаге
+- узкие новые onboarding/UI test files только при необходимости
+
+### Protected/excluded files
+
+Все защищённые map paths выше. Не менять engine/state, `src/assets/**`, map files, content data, `docs/10-style-pixel.md` или global visual tokens без отдельного owner decision.
+
+### Acceptance criteria
+
+1. 390×844: End Turn полностью visible/reachable и рука usable без page-level scroll в четырёх состояниях: обычная полная рука, выбранная targeted-карта, раскрытые детали выбранной карты и босс с 160×160 sprite.
+2. Нет horizontal overflow; safe-area сохранён.
+3. Первый touch tap выбирает карту; повторный tap по ней или tap вне карты отменяет; tap по валидной цели подтверждает targeted card. Поведение и copy совпадают с `docs/02-combat.md`.
+4. Desktop layout не регрессирует.
+5. Tooltip/copy описывает реальное touch behavior; coarse-pointer browser proof покрывает select → cancel → target-confirm transitions.
+6. Existing keyboard/focus и `prefers-reduced-motion` не ухудшены.
+
+### Required validation
+
+```text
+npx tsc --noEmit -p tsconfig.app.json
+npm test
+npx oxlint src
+npm run build
+```
+
+Плюс live browser: 390×844 и desktop, screenshot/DOM evidence, no console errors, no horizontal overflow; доказательство всех четырёх viewport states и coarse-pointer select → cancel → target-confirm transitions.
+
+### Documentation impact
+
+`docs/02-combat.md` обновляется в том же шаге, что и код, и принимается вместе с browser evidence; `docs/10-style-pixel.md` не менять, пока защищён пользователем.
+
+### Stop conditions
+
+Остановиться и передать core-systems, если layout fix требует изменения save schema, combat event protocol или engine logic. Остановиться и сообщить владельцу, если acceptance требует protected path.
+
+## Definition of Done по фазам
+
+- **P0:** product contract, protected paths, ownership, baseline и independent plan review зафиксированы.
+- **P1:** P1.1 criteria и browser evidence приняты reviewer. Реализовано 2026-07-24: 390×844 scrollWidth/scrollHeight = 390/844, End Turn bottom = 768px, exact select → cancel → target-confirm подтверждён; protected map paths не менялись.
+- **P2:** 5–7 save-safe, skippable onboarding steps покрывают first combat и route/reward loop.
+- **P3:** fixed seeds, named decks, boss scenarios, result log и change log существуют; balance claims имеют run evidence.
+- **P4:** content additions проходят recipes, deterministic tests и balance scenarios; второй акт не начинается до стабильности акта 1.
+- **P5:** asset brief предшествует asset creation; каждый feedback имеет real event source и reduced-motion fallback.
+- **P6:** critical E2E journey, PWA/device matrix, offline/install/resume, performance/contrast и quality gates выполнены; E2E явно закрепляет mobile select → cancel → target-confirm regression scenario из P1.1.
+- **P7:** external playtest evidence проверено; reviewer даёт accepted / accepted-with-follow-up / blocked / rejected, но не самооценка implementer.
+
+---
+
+Reviewer P0.2 accepted after amendments 1–6 on 2026-07-24; следующее действие — только P1.1.

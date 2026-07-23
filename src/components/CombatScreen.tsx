@@ -34,10 +34,6 @@ function cardEffectiveCost(cardId: string, combat: CombatState): number {
   return Math.max(0, card.cost - combat.player.nextCardCostReduction);
 }
 
-function usesTouchInspection(): boolean {
-  return window.matchMedia("(hover: none), (pointer: coarse)").matches || navigator.maxTouchPoints > 0;
-}
-
 function intentFor(enemy: EnemyCombatantState, combat: CombatState): { icon: ReactNode; text: ReactNode } | null {
   if (enemy.hp <= 0) return null;
   const player = combat.player;
@@ -172,12 +168,21 @@ export function CombatScreen() {
   }
 
   function handleCardActivate(index: number) {
-    if (usesTouchInspection() && inspectedCardIndex !== index) {
-      setInspectedCardIndex(index);
+    const cardId = combat.hand[index];
+    const isSelected = combat.selectedHandIndex === index;
+    setInspectedCardIndex(cardId && !isSelected && cardNeedsTarget(cardId) ? index : null);
+    handleSelectCard(index);
+  }
+
+  function handleCancelSelection() {
+    if (combat.selectedHandIndex !== null) {
+      setInspectedCardIndex(null);
+      send({ type: "SELECT_CARD", index: combat.selectedHandIndex });
       return;
     }
-    setInspectedCardIndex(null);
-    handleSelectCard(index);
+    if (combat.selectedInjectorIndex !== null) {
+      send({ type: "SELECT_INJECTOR", index: combat.selectedInjectorIndex });
+    }
   }
 
   return (
@@ -195,14 +200,11 @@ export function CombatScreen() {
         nodeSeed={node.id}
         nodeType={node.type}
         onCardActivate={handleCardActivate}
-        onCardBlur={() => {
-          if (!usesTouchInspection()) setInspectedCardIndex(null);
-        }}
-        onCardFocus={(index) => {
-          if (!usesTouchInspection()) setInspectedCardIndex(index);
-        }}
+        onCardBlur={() => setInspectedCardIndex(null)}
+        onCardFocus={(index) => setInspectedCardIndex(index)}
         onCardMouseEnter={(index) => setInspectedCardIndex(index)}
         onCardMouseLeave={() => setInspectedCardIndex(null)}
+        onCancelSelection={handleCancelSelection}
         onEndTurn={() => send({ type: "END_TURN" })}
         onResolve={handleResolved}
         onSelectInjector={(index) => send({ type: "SELECT_INJECTOR", index })}
