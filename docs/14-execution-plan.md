@@ -144,12 +144,29 @@ npm run build
 
 Остановиться и передать core-systems, если layout fix требует изменения save schema, combat event protocol или engine logic. Остановиться и сообщить владельцу, если acceptance требует protected path.
 
+## P3.1 implementation evidence
+
+Кандидат P3.1 реализован 2026-07-24 без изменений balance values, data pools, engine primitives или UI. `runBalanceScenario()` использует настоящий `combatMachine`, фиксированный seed и существующие Threat-модификаторы. Шесть именованных сценариев дважды прогоняются в тесте и обязаны вернуть идентичную полную запись.
+
+| Сценарий | Архетип | Threat | Итог | Ходы | HP игрока |
+|---|---|---:|---|---:|---:|
+| `corrosion-t0-seed-1103` | Коррозия | 0 | victory | 8 | 32 |
+| `corrosion-plus-t2-seed-1109` | Коррозия+ | 2 | victory | 7 | 27 |
+| `shield-t0-seed-2203` | Щит | 0 | victory | 16 | 46 |
+| `shield-plus-t2-seed-2207` | Щит+ | 2 | victory | 6 | 61 |
+| `overdrive-t0-seed-3301` | Форсаж | 0 | victory | 8 | 39 |
+| `overdrive-plus-t2-seed-3313` | Форсаж+ | 2 | victory | 8 | 40 |
+
+**Change log:** 2026-07-24 — создан initial fixed-seed baseline. Любое дальнейшее изменение seed/deck/policy или ожидаемого результата записывается здесь вместе с причиной и отдельно от balance claim.
+
+Ограничение evidence: это scripted regression coverage. Оно подтверждает детерминизм и обнаруживает дрейф механик, но не подтверждает игровой win rate, качество драфта, оптимальность колод или удовольствие реального игрока.
+
 ## Definition of Done по фазам
 
 - **P0:** product contract, protected paths, ownership, baseline и independent plan review зафиксированы.
 - **P1:** P1.1 criteria и browser evidence приняты reviewer. Реализовано 2026-07-24: 390×844 scrollWidth/scrollHeight = 390/844, End Turn bottom = 768px, exact select → cancel → target-confirm подтверждён; protected map paths не менялись.
 - **P2:** Complete 2026-07-24. Eight persisted nonblocking steps cover first combat, reward and route; skip/replay/reload and 390×844/desktop evidence are accepted. P6 E2E must lock reward confirm/skip and valid route completion; accessibility polish must expand the Effect Legend touch area from 28px to 44px.
-- **P3:** fixed seeds, named decks, boss scenarios, result log и change log существуют; balance claims имеют run evidence.
+- **P3:** P3.1 candidate реализован: fixed seeds, named decks, шесть boss-сценариев, result log и change log существуют; scripted evidence не считается gameplay balance claim без внешних прогонов.
 - **P4:** content additions проходят recipes, deterministic tests и balance scenarios; второй акт не начинается до стабильности акта 1.
 - **P5:** asset brief предшествует asset creation; каждый feedback имеет real event source и reduced-motion fallback.
 - **P6:** critical E2E journey, PWA/device matrix, offline/install/resume, performance/contrast и quality gates выполнены; E2E явно закрепляет select → cancel → target-confirm, reward confirm/skip, valid route completion, and real `idbStorage → persist.rehydrate()` migration of a legacy `drift-meta-v1` save without onboarding.
