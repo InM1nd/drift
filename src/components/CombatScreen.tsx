@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useMachine } from "@xstate/react";
+import { playUiCue, type CueKind } from "../audio/uiCues";
 import { combatMachine } from "../engine/combatMachine";
 import { createInitialCombatState } from "../engine/combatState";
 import type { CombatState, EnemyCombatantState } from "../engine/combatState";
@@ -14,6 +15,10 @@ import { GameMenu } from "./GameMenu";
 import { AttackIcon, RepairIcon, ShieldIcon, type PixelInjectorKind } from "./icons";
 import { STATUS_ICONS } from "./statusIcons";
 import { PixelCombatLayout } from "./pixel/PixelCombatLayout";
+import {
+  deriveCombatPresentation,
+  type CombatPresentationFrame,
+} from "./combatPresentation";
 import "./CombatScreen.css";
 
 const PHASE_LABELS: Record<string, string> = {
@@ -101,18 +106,14 @@ export function CombatScreen() {
   const selectedInjector = selectedInjectorId ? getInjectorById(selectedInjectorId) : null;
   const selectedAction = selectedCard?.name ?? selectedInjector?.name ?? "Действие не выбрано";
   const playerHpPercent = Math.max(0, (combat.player.hp / combat.player.maxHp) * 100);
-  const [combatNotice, setCombatNotice] = useState<{ text: string; kind: "system" | "warning" | "damage" } | null>(null);
+  const [combatNotice, setCombatNotice] = useState<{ text: string; kind: CueKind } | null>(null);
+  const [presentationFrame, setPresentationFrame] = useState<CombatPresentationFrame | null>(null);
   const [inspectedCardIndex, setInspectedCardIndex] = useState<number | null>(null);
+  const previousCombatRef = useRef(combat);
+  const presentationTimeoutRef = useRef<number | null>(null);
   const selectedCardNeedsTarget = selectedCardId ? cardNeedsTarget(selectedCardId) : false;
   const targetingActive = selectedCardNeedsTarget || selectedInjector !== null;
   const lowHull = playerHpPercent <= 30;
-  const logPulse = useMemo(() => {
-    const line = combat.log.at(-1);
-    if (!line) return null;
-    if (line.includes("урона")) return { kind: "damage" as const, text: line };
-    if (line.includes("получ")) return { kind: "warning" as const, text: line };
-    return { kind: "system" as const, text: line };
-  }, [combat.log]);
 
   // Зеркалим состояние боя в runStore при каждом изменении — это и есть
   // снапшот для восстановления после перезагрузки (см. runStore.ts).
@@ -121,11 +122,37 @@ export function CombatScreen() {
   }, [combat]);
 
   useEffect(() => {
-    if (!logPulse) return;
-    setCombatNotice(logPulse);
+    if (!combatNotice) return;
     const timeout = window.setTimeout(() => setCombatNotice(null), 1400);
     return () => window.clearTimeout(timeout);
-  }, [logPulse]);
+  }, [combatNotice]);
+
+  useEffect(() => {
+    const previous = previousCombatRef.current;
+    previousCombatRef.current = combat;
+    const nextFrame = deriveCombatPresentation(previous, combat);
+    if (!nextFrame) return;
+
+    if (presentationTimeoutRef.current !== null) {
+      window.clearTimeout(presentationTimeoutRef.current);
+    }
+    setPresentationFrame(nextFrame);
+    if (nextFrame.notice) setCombatNotice(nextFrame.notice);
+    if (nextFrame.cue) playUiCue(nextFrame.cue);
+    presentationTimeoutRef.current = window.setTimeout(() => {
+      setPresentationFrame(null);
+      presentationTimeoutRef.current = null;
+    }, 560);
+  }, [combat]);
+
+  useEffect(
+    () => () => {
+      if (presentationTimeoutRef.current !== null) {
+        window.clearTimeout(presentationTimeoutRef.current);
+      }
+    },
+    [],
+  );
 
   function injectorGlyphKind(id: string): PixelInjectorKind {
     if (id === "overdrive-stim") return "overdriveStim";
@@ -225,6 +252,7 @@ export function CombatScreen() {
         onTargetEnemy={handleTargetEnemy}
         onboardingStep={onboardingStep}
         phaseLabel={phaseLabel}
+        presentationFrame={presentationFrame}
         selectedAction={selectedAction}
         stateValue={String(state.value)}
         targetingActive={targetingActive}

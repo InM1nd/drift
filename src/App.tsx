@@ -12,7 +12,7 @@ import { EventScreen } from "./components/EventScreen";
 import { RunEndScreen } from "./components/RunEndScreen";
 import { StartScreen, type SavedRunSummary } from "./components/StartScreen";
 import { SystemNotice } from "./components/SystemNotice";
-import { playUiCue } from "./audio/uiCues";
+import { playUiCue, unlockUiCues } from "./audio/uiCues";
 import "./components/ScreenLayout.css";
 
 type BootState = "checking" | "start" | "ready";
@@ -50,6 +50,15 @@ function App() {
       }
       setBootState("start");
     });
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener("pointerdown", unlockUiCues, { passive: true });
+    window.addEventListener("keydown", unlockUiCues);
+    return () => {
+      window.removeEventListener("pointerdown", unlockUiCues);
+      window.removeEventListener("keydown", unlockUiCues);
+    };
   }, []);
 
   useEffect(() => {

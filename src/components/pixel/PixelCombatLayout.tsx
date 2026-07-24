@@ -1,4 +1,5 @@
 import type { CSSProperties, MouseEvent, ReactNode } from "react";
+import type { CueKind } from "../../audio/uiCues";
 import type { CombatState, EnemyCombatantState } from "../../engine/combatState";
 import { getCardById } from "../../data/cards";
 import { getInjectorById } from "../../data/injectors";
@@ -8,6 +9,10 @@ import { EnemySprite, PlayerSprite } from "../CombatSprite";
 import { RoomBackdrop } from "../RoomBackdrop";
 import { ProtocolIcon } from "../ProtocolIcon";
 import { StatusChips } from "../StatusChips";
+import {
+  isEnemyInSecondPhase,
+  type CombatPresentationFrame,
+} from "../combatPresentation";
 import type { RoomKind } from "../PixelRoomBackdrop";
 import {
   DiscardIcon,
@@ -27,11 +32,12 @@ interface PixelCombatLayoutProps {
   phaseLabel: string;
   stateValue: string;
   combat: CombatState;
+  presentationFrame: CombatPresentationFrame | null;
   isPlayerTurn: boolean;
   targetingActive: boolean;
   lowHull: boolean;
   selectedAction: string;
-  combatNotice: { text: string; kind: "system" | "warning" | "damage" } | null;
+  combatNotice: { text: string; kind: CueKind } | null;
   inspectedCardIndex: number | null;
   onboardingStep: OnboardingStep | null;
   onResolve: () => void;
@@ -92,6 +98,7 @@ export function PixelCombatLayout({
   phaseLabel,
   stateValue,
   combat,
+  presentationFrame,
   isPlayerTurn,
   targetingActive,
   lowHull,
@@ -130,10 +137,14 @@ export function PixelCombatLayout({
 
   return (
     <div
-      className={`combat-screen pixel-combat-screen${lowHull ? " low-hull" : ""}`}
+      className={`combat-screen pixel-combat-screen${lowHull ? " low-hull" : ""}${
+        presentationFrame?.cardPlayed ? " presentation-card-play" : ""
+      }${presentationFrame?.turnChanged ? " presentation-turn" : ""}`}
       onClick={handleBackgroundClick}
     >
-      <header className="pixel-combat-header pixel-panel">
+      <header className={`pixel-combat-header pixel-panel${
+        presentationFrame?.turnChanged ? " presentation-active" : ""
+      }`}>
         <PixelMedallion>Ход {String(combat.turn + 1).padStart(2, "0")}</PixelMedallion>
         <span className="pixel-combat-sector">{nodeLabel}</span>
         <PixelMedallion className="pixel-combat-phase">{phaseLabel}</PixelMedallion>
@@ -180,10 +191,19 @@ export function PixelCombatLayout({
             const hpPercent = Math.max(0, (enemy.hp / enemy.maxHp) * 100);
             const isTargeted = combat.targetEnemyIndex === index;
             const isDead = enemy.hp <= 0;
+            const isSecondPhase = isEnemyInSecondPhase(enemy);
+            const wasHit = presentationFrame?.enemyHits.includes(index) ?? false;
+            const justDied = presentationFrame?.enemyDeaths.includes(index) ?? false;
+            const phaseChanged = presentationFrame?.enemyPhaseChanges.includes(index) ?? false;
+            const shieldChanged = presentationFrame?.enemyShieldChanges.includes(index) ?? false;
             return (
               <button
                 aria-pressed={isTargeted}
-                className={`pixel-enemy-card${isTargeted ? " targeted" : ""}${isDead ? " dead" : ""}`}
+                className={`pixel-enemy-card${isTargeted ? " targeted" : ""}${isDead ? " dead" : ""}${
+                  wasHit ? " presentation-hit" : ""
+                }${justDied ? " presentation-death" : ""}${phaseChanged ? " presentation-phase" : ""}${
+                  shieldChanged ? " presentation-shield" : ""
+                }${isSecondPhase ? " phase-two" : ""}`}
                 data-onboarding-active={
                   onboardingStep === "choose-target" && !isDead ? "true" : undefined
                 }
@@ -193,6 +213,7 @@ export function PixelCombatLayout({
                 type="button"
               >
                 <PixelMedallion className="pixel-enemy-index">#{String(index + 1).padStart(2, "0")}</PixelMedallion>
+                {isSecondPhase ? <span className="pixel-enemy-phase">Фаза II</span> : null}
                 <div className="pixel-enemy-sprite-wrap">
                   <EnemySprite enemyId={enemy.enemyId} hp={enemy.hp} />
                 </div>
@@ -226,11 +247,21 @@ export function PixelCombatLayout({
           })}
         </div>
 
-        {combatNotice ? <div className={`combat-notice ${combatNotice.kind}`}>{combatNotice.text}</div> : null}
+        {combatNotice ? (
+          <div aria-live="polite" className={`combat-notice ${combatNotice.kind}`} role="status">
+            {combatNotice.text}
+          </div>
+        ) : null}
       </section>
 
       <section className="pixel-cockpit" aria-label="Нижняя консоль">
-        <PixelPanel className="pixel-player-panel">
+        <PixelPanel
+          className={`pixel-player-panel${presentationFrame?.playerHit ? " presentation-hit" : ""}${
+            presentationFrame?.playerHealed ? " presentation-heal" : ""
+          }${presentationFrame?.shieldChanged ? " presentation-shield" : ""}${
+            presentationFrame?.energyChanged ? " presentation-energy" : ""
+          }`}
+        >
           <div className="pixel-player-avatar">
             <PlayerSprite />
             <span>DIVR</span>
@@ -308,7 +339,9 @@ export function PixelCombatLayout({
         ) : null}
 
         <div className="pixel-hand-and-action">
-          <div className="pixel-hand-row">
+          <div className={`pixel-hand-row${
+            presentationFrame?.cardPlayed ? " presentation-card-play" : ""
+          }`}>
             {combat.hand.map((cardId, index) => {
               const card = getCardById(cardId);
               const needsTarget = cardNeedsTarget(cardId);
@@ -320,7 +353,9 @@ export function PixelCombatLayout({
                   aria-pressed={isSelected}
                   className={`card${isSelected ? " selected inspected" : ""}${
                     inspectedCardIndex === index && !isSelected ? " inspected" : ""
-                  }${isInsufficient ? " insufficient" : ""}`}
+                  }${isInsufficient ? " insufficient" : ""}${
+                    isSelected && presentationFrame?.cardSelected ? " presentation-selected" : ""
+                  }`}
                   data-onboarding-active={
                     (onboardingStep === "play-untargeted-card" && !needsTarget) ||
                     (onboardingStep === "select-targeted-card" && needsTarget)
