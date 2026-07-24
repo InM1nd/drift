@@ -3,6 +3,7 @@ import { MAX_INJECTORS, useRunStore } from "./runStore";
 import { useMetaStore } from "./metaStore";
 import { MODULES } from "../data/modules";
 import { INJECTORS } from "../data/injectors";
+import { LEGACY_SIGNAL_EVENT_ID, SIGNAL_EVENTS } from "../data/events";
 import { createInitialCombatState } from "../engine/combatState";
 import { createRng } from "../engine/rng";
 import type { MapNodeType } from "../types";
@@ -214,13 +215,78 @@ describe("runStore — Уровень угрозы (docs/11-threat-level.md)", (
 });
 
 describe("runStore — Сигнал и отложенный outcome reveal", () => {
+  it("при входе выбирает строку события детерминированно и сохраняет её id", () => {
+    function enterWithSeed(seed: number) {
+      useRunStore.getState().startNewRun();
+      const state = useRunStore.getState();
+      useRunStore.setState({
+        mapNodes: state.mapNodes.map((node) =>
+          node.id === state.currentNodeId ? { ...node, type: "signal" } : node,
+        ),
+        rng: createRng(seed),
+      });
+      useRunStore.getState().enterNode();
+      const entered = useRunStore.getState();
+      return { eventId: entered.activeSignalEventId, rng: entered.rng };
+    }
+
+    const first = enterWithSeed(42);
+    const replay = enterWithSeed(42);
+    expect(replay).toEqual(first);
+    expect(SIGNAL_EVENTS.some((event) => event.id === first.eventId)).toBe(true);
+  });
+
+  it("одинаковый seed и вариант дают одинаковый outcome", () => {
+    function resolveWithSeed(seed: number) {
+      useRunStore.getState().startNewRun();
+      useRunStore.setState({
+        screen: "event",
+        activeSignalEventId: "signal-echo-relay",
+        rng: createRng(seed),
+      });
+      useRunStore.getState().resolveSignalOption("signal-echo-relay-sync");
+      const state = useRunStore.getState();
+      return { outcome: state.signalOutcome, rng: state.rng };
+    }
+
+    expect(resolveWithSeed(7)).toEqual(resolveWithSeed(7));
+  });
+
+  it("legacy actions используют варианты активного echo-relay", () => {
+    useRunStore.getState().startNewRun();
+    useRunStore.setState({
+      screen: "event",
+      activeSignalEventId: "signal-echo-relay",
+      rng: createRng(0),
+    });
+    useRunStore.getState().resolveSignalHack();
+    const outcome = useRunStore.getState().signalOutcome;
+    expect(
+      outcome?.creditsDelta === 15 ||
+        outcome?.damage === 5,
+    ).toBe(true);
+
+    useRunStore.setState({
+      screen: "event",
+      activeSignalEventId: "signal-echo-relay",
+      signalOutcome: null,
+      uiNotice: null,
+    });
+    useRunStore.getState().skipSignal();
+    const skipped = useRunStore.getState();
+    expect(skipped.screen).toBe("map");
+    expect(skipped.uiNotice?.text).toBe("Ретранслятор оставлен позади. Маршрут продолжен.");
+  });
+
   it("взлом сначала фиксирует outcome и не уводит с экрана события", () => {
     useRunStore.getState().startNewRun();
-    useRunStore.setState({ screen: "event" });
+    useRunStore.setState({ screen: "event", activeSignalEventId: null, rng: createRng(0) });
     useRunStore.getState().resolveSignalHack();
     const state = useRunStore.getState();
     expect(state.screen).toBe("event");
     expect(state.signalOutcome).not.toBeNull();
+    expect(state.activeSignalEventId).toBeNull();
+    expect(LEGACY_SIGNAL_EVENT_ID).toBe(SIGNAL_EVENTS[0].id);
   });
 
   it("подтверждение успешного outcome начисляет кредиты и завершает узел", () => {
@@ -248,6 +314,16 @@ describe("runStore — Сигнал и отложенный outcome reveal", () 
     const state = useRunStore.getState();
     expect(state.screen).toBe("runEnd");
     expect(state.runOutcome).toBe("defeat");
+    expect(state.signalOutcome).toBeNull();
+  });
+
+  it("обход по-прежнему сразу завершает событие", () => {
+    useRunStore.getState().startNewRun();
+    useRunStore.setState({ screen: "event", activeSignalEventId: null });
+    useRunStore.getState().skipSignal();
+    const state = useRunStore.getState();
+    expect(state.screen).toBe("map");
+    expect(state.activeSignalEventId).toBeNull();
     expect(state.signalOutcome).toBeNull();
   });
 });
