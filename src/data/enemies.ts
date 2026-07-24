@@ -92,7 +92,7 @@ export const ENEMIES: EnemyData[] = [
   },
 ];
 
-/** Элита и босс Акта 1. Страж-гексапод даёт Модуль через runStore (см. resolveCombat), не отсюда. */
+/** Элита и боссы Акта 1. Модуль за элитный бой выдаёт runStore (см. resolveCombat), не эти данные. */
 export const ELITE_ENEMIES: EnemyData[] = [
   {
     id: "guardian-hexapod",
@@ -102,6 +102,28 @@ export const ELITE_ENEMIES: EnemyData[] = [
       { kind: "damageWithStatus", amount: 8, status: "breach", stacks: 1 },
       { kind: "block", amount: 10 },
       { kind: "damagePerCardPlayed", perCard: 4 },
+    ],
+    pattern: { kind: "cycle", sequence: [0, 1, 2] },
+  },
+  {
+    id: "corrosion-choir",
+    name: "Коррозионный хор",
+    hpRange: [48, 58],
+    moveset: [
+      { kind: "applyStatus", status: "corrosion", stacks: 3, target: "player" },
+      { kind: "block", amount: 9 },
+      { kind: "damageWithStatus", amount: 7, status: "corrosion", stacks: 2 },
+    ],
+    pattern: { kind: "cycle", sequence: [0, 1, 2] },
+  },
+  {
+    id: "overdrive-bailiff",
+    name: "Форсажный пристав",
+    hpRange: [44, 52],
+    moveset: [
+      { kind: "applyStatus", status: "jamming", stacks: 1, target: "player" },
+      { kind: "damage", amount: 13 },
+      { kind: "block", amount: 8 },
     ],
     pattern: { kind: "cycle", sequence: [0, 1, 2] },
   },
@@ -128,6 +150,25 @@ export const BOSS_ENEMIES: EnemyData[] = [
       hpThreshold: 50,
       before: { kind: "cycle", sequence: [0, 1, 2] },
       after: { kind: "cycle", sequence: [6, 3, 4, 5] },
+    },
+  },
+  {
+    id: "null-choir-core",
+    name: 'Ядро-Страж «НУЛЕВОЙ ХОР»',
+    hpRange: [145, 165],
+    moveset: [
+      { kind: "applyStatus", status: "jamming", stacks: 1, target: "player" },
+      { kind: "damage", amount: 12 },
+      { kind: "block", amount: 12 },
+      { kind: "damageWithStatus", amount: 8, status: "corrosion", stacks: 2 },
+      { kind: "applyStatus", status: "stabilization", stacks: 2, target: "self" },
+      { kind: "damage", amount: 16 },
+    ],
+    pattern: {
+      kind: "phase",
+      hpThreshold: 50,
+      before: { kind: "cycle", sequence: [0, 1, 2] },
+      after: { kind: "cycle", sequence: [3, 4, 5] },
     },
   },
 ];

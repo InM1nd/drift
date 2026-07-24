@@ -1,5 +1,5 @@
 import type { MapNodeData, MapNodeType } from "../types";
-import { ENEMIES } from "../data/enemies";
+import { BOSS_ENEMIES, ELITE_ENEMIES, ENEMIES } from "../data/enemies";
 import { nextInt, type RngState } from "./rng";
 
 const MIN_LAYERS = 6;
@@ -33,9 +33,9 @@ function makeNode(type: MapNodeType, layerIndex: number, nodeIndex: number, rng:
     type === "compartment"
       ? [ENEMIES[pickIndex(rng, ENEMIES.length)].id]
       : type === "elite"
-        ? ["guardian-hexapod"]
+        ? [ELITE_ENEMIES[pickIndex(rng, ELITE_ENEMIES.length)].id]
         : type === "boss"
-          ? ["core-guardian"]
+          ? [BOSS_ENEMIES[pickIndex(rng, BOSS_ENEMIES.length)].id]
           : undefined;
   return {
     id: `${type}-${layerIndex}-${nodeIndex}`,

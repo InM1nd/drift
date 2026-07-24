@@ -106,3 +106,54 @@ describe("peekNextMove — новые рядовые роли (docs/04-enemies.m
     expect(secondCycle).toEqual(expected);
   });
 });
+
+describe("peekNextMove — новые элиты и босс (docs/04-enemies.md)", () => {
+  const eliteCases: Array<{ enemyId: string; expected: EnemyAction[] }> = [
+    {
+      enemyId: "corrosion-choir",
+      expected: [
+        { kind: "applyStatus", status: "corrosion", stacks: 3, target: "player" },
+        { kind: "block", amount: 9 },
+        { kind: "damageWithStatus", amount: 7, status: "corrosion", stacks: 2 },
+      ],
+    },
+    {
+      enemyId: "overdrive-bailiff",
+      expected: [
+        { kind: "applyStatus", status: "jamming", stacks: 1, target: "player" },
+        { kind: "damage", amount: 13 },
+        { kind: "block", amount: 8 },
+      ],
+    },
+  ];
+
+  it.each(eliteCases)("$enemyId follows and repeats its full cycle", ({ enemyId, expected }) => {
+    const firstCycle = expected.map((_, moveIndex) => peekNextMove(normalState(enemyId, moveIndex)));
+    const secondCycle = expected.map((_, moveIndex) =>
+      peekNextMove(normalState(enemyId, moveIndex + expected.length)),
+    );
+    expect(firstCycle).toEqual(expected);
+    expect(secondCycle).toEqual(expected);
+  });
+
+  it("null-choir-core follows both declared phase cycles", () => {
+    const before = [
+      { kind: "applyStatus", status: "jamming", stacks: 1, target: "player" },
+      { kind: "damage", amount: 12 },
+      { kind: "block", amount: 12 },
+    ] satisfies EnemyAction[];
+    const after = [
+      { kind: "damageWithStatus", amount: 8, status: "corrosion", stacks: 2 },
+      { kind: "applyStatus", status: "stabilization", stacks: 2, target: "self" },
+      { kind: "damage", amount: 16 },
+    ] satisfies EnemyAction[];
+    const state = normalState("null-choir-core", 0);
+
+    expect(before.map((_, moveIndex) => peekNextMove({ ...state, moveIndex }))).toEqual(before);
+    expect(
+      after.map((_, moveIndex) =>
+        peekNextMove({ ...state, hp: Math.floor(state.maxHp / 2), moveIndex }),
+      ),
+    ).toEqual(after);
+  });
+});

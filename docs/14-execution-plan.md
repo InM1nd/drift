@@ -183,3 +183,11 @@ Data-only кандидат расширяет `ENEMIES` с 3 до release floor 
 **Visual handoff:** `pixel-art-director` нужен отдельный пакет из пяти 64×64 actor sprites с теми же id; до него `EnemySprite` корректно оставляет пустой декоративный слой, а имя, HP и intent остаются DOM-контрактом боя.
 
 **Presentation handoff:** новые действия уже покрыты существующими intent glyphs и resolver events. Новые event hooks не нужны; при P5 проверить различимость self-target intent у `pressure-loader`/`failsafe-brute`, динамический прогноз `telemetry-harvester` и reduced-motion feedback для комбинированного удара `corrosion-cutter`.
+
+## P4.2 elite/boss batch evidence
+
+Data-only кандидат расширяет `ELITE_ENEMIES` с 1 до 3 ролей (`corrosion-choir`, `overdrive-bailiff`) и `BOSS_ENEMIES` с 1 до 2 конфигураций (`null-choir-core`). Использованы только существующие `cycle`/`phase`, `damage`, `block`, `applyStatus` и `damageWithStatus`; engine primitives, save shape и структура карты не менялись.
+
+`makeNode` выбирает элиту и босса непосредственно из canonical arrays через тот же сохранённый seeded RNG, который уже выбирает рядового врага. Fixed-seed тесты фиксируют детерминизм/связность карты и достижимость всех 3/2 вариантов; content tests — глобальную уникальность id и валидность полных циклов. Шесть прежних `core-guardian` balance scenarios остаются отдельным regression baseline и не превращаются в claim о балансе нового босса без внешнего playtest.
+
+**Visual handoff:** P5 нужен пакет из двух 96×96 elite actors и одного 160×160 двухфазного boss actor с gameplay id из `docs/04`; до него UI сохраняет имя, HP и открытый intent через DOM fallback.
