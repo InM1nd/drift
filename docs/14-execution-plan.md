@@ -148,11 +148,11 @@ npm run build
 
 - **P0:** product contract, protected paths, ownership, baseline и independent plan review зафиксированы.
 - **P1:** P1.1 criteria и browser evidence приняты reviewer. Реализовано 2026-07-24: 390×844 scrollWidth/scrollHeight = 390/844, End Turn bottom = 768px, exact select → cancel → target-confirm подтверждён; protected map paths не менялись.
-- **P2:** P2.1 foundation and P2.2 first-combat onboarding accepted 2026-07-24: six persisted nonblocking combat steps, skip/replay, reload continuity and 390×844/desktop evidence are complete. P2.3 is implemented pending independent review: reward confirm/skip advances to route guidance, actual node choice completes the eight-step sequence, reload/skip/replay remain persisted, and 390×844 plus 1440×900 production-browser evidence has no overflow or console errors. Accessibility polish must expand the Effect Legend touch area from 28px to 44px.
+- **P2:** Complete 2026-07-24. Eight persisted nonblocking steps cover first combat, reward and route; skip/replay/reload and 390×844/desktop evidence are accepted. P6 E2E must lock reward confirm/skip and valid route completion; accessibility polish must expand the Effect Legend touch area from 28px to 44px.
 - **P3:** fixed seeds, named decks, boss scenarios, result log и change log существуют; balance claims имеют run evidence.
 - **P4:** content additions проходят recipes, deterministic tests и balance scenarios; второй акт не начинается до стабильности акта 1.
 - **P5:** asset brief предшествует asset creation; каждый feedback имеет real event source и reduced-motion fallback.
-- **P6:** critical E2E journey, PWA/device matrix, offline/install/resume, performance/contrast и quality gates выполнены; E2E явно закрепляет mobile select → cancel → target-confirm regression scenario из P1.1 и реальную `idbStorage → persist.rehydrate()` migration legacy `drift-meta-v1` save without onboarding.
+- **P6:** critical E2E journey, PWA/device matrix, offline/install/resume, performance/contrast и quality gates выполнены; E2E явно закрепляет select → cancel → target-confirm, reward confirm/skip, valid route completion, and real `idbStorage → persist.rehydrate()` migration of a legacy `drift-meta-v1` save without onboarding.
 - **P7:** external playtest evidence проверено; reviewer даёт accepted / accepted-with-follow-up / blocked / rejected, но не самооценка implementer.
 
 ---
