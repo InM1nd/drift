@@ -148,7 +148,7 @@ npm run build
 
 - **P0:** product contract, protected paths, ownership, baseline и independent plan review зафиксированы.
 - **P1:** P1.1 criteria и browser evidence приняты reviewer. Реализовано 2026-07-24: 390×844 scrollWidth/scrollHeight = 390/844, End Turn bottom = 768px, exact select → cancel → target-confirm подтверждён; protected map paths не менялись.
-- **P2:** P2.1 foundation and P2.2 first-combat onboarding accepted 2026-07-24: six persisted nonblocking combat steps, skip/replay, reload continuity and 390×844/desktop evidence are complete. P2.3 route/reward guidance remains. Accessibility polish must expand the Effect Legend touch area from 28px to 44px.
+- **P2:** P2.1 foundation and P2.2 first-combat onboarding accepted 2026-07-24: six persisted nonblocking combat steps, skip/replay, reload continuity and 390×844/desktop evidence are complete. P2.3 is implemented pending independent review: reward confirm/skip advances to route guidance, actual node choice completes the eight-step sequence, reload/skip/replay remain persisted, and 390×844 plus 1440×900 production-browser evidence has no overflow or console errors. Accessibility polish must expand the Effect Legend touch area from 28px to 44px.
 - **P3:** fixed seeds, named decks, boss scenarios, result log и change log существуют; balance claims имеют run evidence.
 - **P4:** content additions проходят recipes, deterministic tests и balance scenarios; второй акт не начинается до стабильности акта 1.
 - **P5:** asset brief предшествует asset creation; каждый feedback имеет real event source и reduced-motion fallback.

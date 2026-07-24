@@ -52,7 +52,13 @@ interface PixelCombatLayoutProps {
   injectorGlyphKind: (id: string) => PixelInjectorKind;
 }
 
-const ONBOARDING_COPY: Record<OnboardingStep, { title: string; body: string }> = {
+type CombatOnboardingStep = Exclude<OnboardingStep, "choose-reward" | "choose-route">;
+
+const COMBAT_ONBOARDING_STEPS = ONBOARDING_STEPS.filter(
+  (step): step is CombatOnboardingStep => step !== "choose-reward" && step !== "choose-route",
+);
+
+const ONBOARDING_COPY: Record<CombatOnboardingStep, { title: string; body: string }> = {
   "inspect-intent": {
     title: "Считай intent",
     body: "Иконка над врагом показывает его следующее действие. Планируй защиту до завершения хода.",
@@ -112,6 +118,10 @@ export function PixelCombatLayout({
 }: PixelCombatLayoutProps) {
   const activeEnemyCount = combat.enemies.filter((enemy) => enemy.hp > 0).length;
   const targetingText = targetingActive ? `Цель для: ${selectedAction}` : selectedAction;
+  const combatOnboardingStep =
+    onboardingStep && COMBAT_ONBOARDING_STEPS.includes(onboardingStep as CombatOnboardingStep)
+      ? (onboardingStep as CombatOnboardingStep)
+      : null;
 
   function handleBackgroundClick(event: MouseEvent<HTMLDivElement>) {
     if (event.target instanceof Element && event.target.closest("button, a, summary, [role='button']")) return;
@@ -127,21 +137,22 @@ export function PixelCombatLayout({
         <PixelMedallion>Ход {String(combat.turn + 1).padStart(2, "0")}</PixelMedallion>
         <span className="pixel-combat-sector">{nodeLabel}</span>
         <PixelMedallion className="pixel-combat-phase">{phaseLabel}</PixelMedallion>
-        {onboardingStep ? (
+        {combatOnboardingStep ? (
           <aside
             aria-live="polite"
             className="combat-onboarding"
-            data-onboarding-step={onboardingStep}
+            data-onboarding-step={combatOnboardingStep}
           >
             <span className="combat-onboarding-progress">
-              Связь {ONBOARDING_STEPS.indexOf(onboardingStep) + 1}/{ONBOARDING_STEPS.length}
+              Связь {COMBAT_ONBOARDING_STEPS.indexOf(combatOnboardingStep) + 1}/
+              {COMBAT_ONBOARDING_STEPS.length}
             </span>
             <span className="combat-onboarding-copy">
-              <strong>{ONBOARDING_COPY[onboardingStep].title}</strong>
-              <span>{ONBOARDING_COPY[onboardingStep].body}</span>
+              <strong>{ONBOARDING_COPY[combatOnboardingStep].title}</strong>
+              <span>{ONBOARDING_COPY[combatOnboardingStep].body}</span>
             </span>
             <span className="combat-onboarding-actions">
-              {onboardingStep === "inspect-intent" || onboardingStep === "read-status" ? (
+              {combatOnboardingStep === "inspect-intent" || combatOnboardingStep === "read-status" ? (
                 <button onClick={onAcknowledgeOnboarding} type="button">
                   Понятно
                 </button>

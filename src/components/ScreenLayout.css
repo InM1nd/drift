@@ -551,6 +551,16 @@
   border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
 }
 
+.system-notice-onboarding {
+  z-index: 10;
+  top: max(0.75rem, env(safe-area-inset-top));
+  bottom: auto;
+}
+
+.system-notice .onboarding-skip-button {
+  min-height: 44px;
+}
+
 :root[data-visual-style="pixel"] .screen-header {
   border-bottom-width: var(--outline-w);
   border-bottom-color: var(--outline);
