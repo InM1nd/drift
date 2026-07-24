@@ -14,6 +14,8 @@ export const ONBOARDING_STEPS = [
   "choose-target",
   "end-turn",
   "read-status",
+  "choose-reward",
+  "choose-route",
 ] as const;
 
 export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];

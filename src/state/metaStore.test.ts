@@ -63,6 +63,23 @@ describe("metaStore — persisted onboarding progress", () => {
     });
   });
 
+  it("continues a completed six-step legacy save at choose-reward", () => {
+    expect(
+      normalizePersistedMetaState({
+        threatLevelsUnlocked: false,
+        onboarding: {
+          currentStep: null,
+          completedSteps: ONBOARDING_STEPS.slice(0, 6),
+          skipped: false,
+        },
+      }).onboarding,
+    ).toEqual({
+      currentStep: "choose-reward",
+      completedSteps: ONBOARDING_STEPS.slice(0, 6),
+      skipped: false,
+    });
+  });
+
   it("advances only the current named step and completes in order", () => {
     useMetaStore.getState().completeOnboardingStep(ONBOARDING_STEPS[1]);
     expect(useMetaStore.getState().onboarding).toEqual(
