@@ -8,6 +8,7 @@ import { peekNextMove } from "../engine/enemyAi";
 import { getCardById } from "../data/cards";
 import { getInjectorById } from "../data/injectors";
 import { getMapNodeById } from "../data/mapNodes";
+import { useMetaStore } from "../state/metaStore";
 import { useRunStore } from "../state/runStore";
 import { GameMenu } from "./GameMenu";
 import { AttackIcon, RepairIcon, ShieldIcon, type PixelInjectorKind } from "./icons";
@@ -74,6 +75,9 @@ export function CombatScreen() {
   const ownedModuleIds = useRunStore((s) => s.ownedModuleIds);
   const carriedOverdrive = useRunStore((s) => s.carriedOverdrive);
   const injectorIds = useRunStore((s) => s.injectorIds);
+  const onboardingStep = useMetaStore((s) => s.onboarding.currentStep);
+  const completeOnboardingStep = useMetaStore((s) => s.completeOnboardingStep);
+  const skipOnboarding = useMetaStore((s) => s.skipOnboarding);
 
   const [state, send] = useMachine(combatMachine, {
     input: {
@@ -102,8 +106,6 @@ export function CombatScreen() {
   const selectedCardNeedsTarget = selectedCardId ? cardNeedsTarget(selectedCardId) : false;
   const targetingActive = selectedCardNeedsTarget || selectedInjector !== null;
   const lowHull = playerHpPercent <= 30;
-  const hasStatuses =
-    Object.keys(combat.player.statuses).length > 0 || combat.enemies.some((enemy) => Object.keys(enemy.statuses).length > 0);
   const logPulse = useMemo(() => {
     const line = combat.log.at(-1);
     if (!line) return null;
@@ -134,44 +136,37 @@ export function CombatScreen() {
     return "empInjector";
   }
 
-  useEffect(() => {
-    if (!targetingActive) return;
-    if (window.localStorage.getItem("drift-hint-targeting-seen")) return;
-    setCombatNotice({ kind: "system", text: "Подсказка: выбери цель в театре, чтобы подтвердить протокол." });
-    window.localStorage.setItem("drift-hint-targeting-seen", "1");
-  }, [targetingActive]);
-
-  useEffect(() => {
-    if (!hasStatuses) return;
-    if (window.localStorage.getItem("drift-hint-status-seen")) return;
-    setCombatNotice({ kind: "system", text: "Подсказка: наведи курсор на статус-чип, чтобы увидеть расшифровку эффекта." });
-    window.localStorage.setItem("drift-hint-status-seen", "1");
-  }, [hasStatuses]);
-
   function handleResolved() {
     useRunStore
       .getState()
       .resolveCombat(state.value as "victory" | "defeat", combat.player.hp, combat.player.statuses.overdrive ?? 0);
   }
 
-  function handleSelectCard(index: number) {
+  function handleSelectCard(index: number): boolean {
     const cardId = combat.hand[index];
-    if (!cardId || !isPlayerTurn) return;
+    if (!cardId || !isPlayerTurn) return false;
     const cost = cardEffectiveCost(cardId, combat);
     const card = getCardById(cardId);
     const isAffordable = card.cost === "X" || combat.player.energy >= cost;
     if (!isAffordable) {
       setCombatNotice({ kind: "warning", text: `Недостаточно заряда. Нужно ${cost}, доступно ${combat.player.energy}.` });
-      return;
+      return false;
     }
     send({ type: "SELECT_CARD", index });
+    return true;
   }
 
   function handleCardActivate(index: number) {
     const cardId = combat.hand[index];
     const isSelected = combat.selectedHandIndex === index;
-    setInspectedCardIndex(cardId && !isSelected && cardNeedsTarget(cardId) ? index : null);
-    handleSelectCard(index);
+    const needsTarget = cardId ? cardNeedsTarget(cardId) : false;
+    setInspectedCardIndex(cardId && !isSelected && needsTarget ? index : null);
+    if (!handleSelectCard(index)) return;
+    if (needsTarget && !isSelected) {
+      completeOnboardingStep("select-targeted-card");
+    } else if (!needsTarget) {
+      completeOnboardingStep("play-untargeted-card");
+    }
   }
 
   function handleCancelSelection() {
@@ -185,10 +180,27 @@ export function CombatScreen() {
     }
   }
 
+  function handleTargetEnemy(index: number) {
+    send({ type: "TARGET_ENEMY", index });
+    if (selectedCardNeedsTarget) completeOnboardingStep("choose-target");
+  }
+
+  function handleEndTurn() {
+    send({ type: "END_TURN" });
+    completeOnboardingStep("end-turn");
+  }
+
+  function handleAcknowledgeOnboarding() {
+    if (onboardingStep === "inspect-intent" || onboardingStep === "read-status") {
+      completeOnboardingStep(onboardingStep);
+    }
+  }
+
   return (
     <>
       <PixelCombatLayout
         cardEffectiveCost={cardEffectiveCost}
+        cardNeedsTarget={cardNeedsTarget}
         combat={combat}
         combatNotice={combatNotice}
         injectorGlyphKind={injectorGlyphKind}
@@ -205,10 +217,13 @@ export function CombatScreen() {
         onCardMouseEnter={(index) => setInspectedCardIndex(index)}
         onCardMouseLeave={() => setInspectedCardIndex(null)}
         onCancelSelection={handleCancelSelection}
-        onEndTurn={() => send({ type: "END_TURN" })}
+        onAcknowledgeOnboarding={handleAcknowledgeOnboarding}
+        onEndTurn={handleEndTurn}
         onResolve={handleResolved}
         onSelectInjector={(index) => send({ type: "SELECT_INJECTOR", index })}
-        onTargetEnemy={(index) => send({ type: "TARGET_ENEMY", index })}
+        onSkipOnboarding={skipOnboarding}
+        onTargetEnemy={handleTargetEnemy}
+        onboardingStep={onboardingStep}
         phaseLabel={phaseLabel}
         selectedAction={selectedAction}
         stateValue={String(state.value)}

@@ -2,6 +2,7 @@ import type { CSSProperties, MouseEvent, ReactNode } from "react";
 import type { CombatState, EnemyCombatantState } from "../../engine/combatState";
 import { getCardById } from "../../data/cards";
 import { getInjectorById } from "../../data/injectors";
+import { ONBOARDING_STEPS, type OnboardingStep } from "../../state/metaStore";
 import { CardEffectSummary, EffectLegend } from "../CardEffectSummary";
 import { EnemySprite, PlayerSprite } from "../CombatSprite";
 import { RoomBackdrop } from "../RoomBackdrop";
@@ -32,6 +33,7 @@ interface PixelCombatLayoutProps {
   selectedAction: string;
   combatNotice: { text: string; kind: "system" | "warning" | "damage" } | null;
   inspectedCardIndex: number | null;
+  onboardingStep: OnboardingStep | null;
   onResolve: () => void;
   onTargetEnemy: (index: number) => void;
   onSelectInjector: (index: number) => void;
@@ -41,11 +43,41 @@ interface PixelCombatLayoutProps {
   onCardMouseEnter: (index: number) => void;
   onCardMouseLeave: () => void;
   onCancelSelection: () => void;
+  onAcknowledgeOnboarding: () => void;
+  onSkipOnboarding: () => void;
   onEndTurn: () => void;
+  cardNeedsTarget: (cardId: string) => boolean;
   cardEffectiveCost: (cardId: string, combat: CombatState) => number;
   intentForEnemy: (enemy: EnemyCombatantState, combat: CombatState) => { icon: ReactNode; text: ReactNode } | null;
   injectorGlyphKind: (id: string) => PixelInjectorKind;
 }
+
+const ONBOARDING_COPY: Record<OnboardingStep, { title: string; body: string }> = {
+  "inspect-intent": {
+    title: "Считай intent",
+    body: "Иконка над врагом показывает его следующее действие. Планируй защиту до завершения хода.",
+  },
+  "play-untargeted-card": {
+    title: "Запусти протокол",
+    body: "Тапни Протокол без выбора цели: он применится сразу и потратит Заряд.",
+  },
+  "select-targeted-card": {
+    title: "Выбери атаку",
+    body: "Тапни целевой Протокол: карта раскроется, а допустимые цели подсветятся.",
+  },
+  "choose-target": {
+    title: "Подтверди цель",
+    body: "Тапни подсвеченного противника, чтобы применить выбранный Протокол.",
+  },
+  "end-turn": {
+    title: "Передай ход",
+    body: "Когда Заряд потрачен или план готов, заверши ход и проверь ответ противника.",
+  },
+  "read-status": {
+    title: "Читай эффекты",
+    body: "Открой «Эффекты»: там расшифрованы статусы, их иконки и правила действия.",
+  },
+};
 
 export function PixelCombatLayout({
   nodeLabel,
@@ -60,6 +92,7 @@ export function PixelCombatLayout({
   selectedAction,
   combatNotice,
   inspectedCardIndex,
+  onboardingStep,
   onResolve,
   onTargetEnemy,
   onSelectInjector,
@@ -69,7 +102,10 @@ export function PixelCombatLayout({
   onCardMouseEnter,
   onCardMouseLeave,
   onCancelSelection,
+  onAcknowledgeOnboarding,
+  onSkipOnboarding,
   onEndTurn,
+  cardNeedsTarget,
   cardEffectiveCost,
   intentForEnemy,
   injectorGlyphKind,
@@ -91,6 +127,31 @@ export function PixelCombatLayout({
         <PixelMedallion>Ход {String(combat.turn + 1).padStart(2, "0")}</PixelMedallion>
         <span className="pixel-combat-sector">{nodeLabel}</span>
         <PixelMedallion className="pixel-combat-phase">{phaseLabel}</PixelMedallion>
+        {onboardingStep ? (
+          <aside
+            aria-live="polite"
+            className="combat-onboarding"
+            data-onboarding-step={onboardingStep}
+          >
+            <span className="combat-onboarding-progress">
+              Связь {ONBOARDING_STEPS.indexOf(onboardingStep) + 1}/{ONBOARDING_STEPS.length}
+            </span>
+            <span className="combat-onboarding-copy">
+              <strong>{ONBOARDING_COPY[onboardingStep].title}</strong>
+              <span>{ONBOARDING_COPY[onboardingStep].body}</span>
+            </span>
+            <span className="combat-onboarding-actions">
+              {onboardingStep === "inspect-intent" || onboardingStep === "read-status" ? (
+                <button onClick={onAcknowledgeOnboarding} type="button">
+                  Понятно
+                </button>
+              ) : null}
+              <button className="combat-onboarding-skip" onClick={onSkipOnboarding} type="button">
+                Пропустить
+              </button>
+            </span>
+          </aside>
+        ) : null}
       </header>
 
       <section className={`pixel-combat-stage room-context-${nodeType}`} aria-label="Алтарная сцена">
@@ -112,6 +173,9 @@ export function PixelCombatLayout({
               <button
                 aria-pressed={isTargeted}
                 className={`pixel-enemy-card${isTargeted ? " targeted" : ""}${isDead ? " dead" : ""}`}
+                data-onboarding-active={
+                  onboardingStep === "choose-target" && !isDead ? "true" : undefined
+                }
                 disabled={isDead || !isPlayerTurn}
                 key={`${enemy.enemyId}-${index}`}
                 onClick={() => onTargetEnemy(index)}
@@ -123,7 +187,10 @@ export function PixelCombatLayout({
                 </div>
                 <div className="enemy-name">{enemy.name}</div>
                 {intent ? (
-                  <div className="pixel-enemy-intent">
+                  <div
+                    className="pixel-enemy-intent"
+                    data-onboarding-active={onboardingStep === "inspect-intent" ? "true" : undefined}
+                  >
                     <small>Следующий ход</small>
                     <span>
                       {intent.icon}
@@ -183,7 +250,12 @@ export function PixelCombatLayout({
           </div>
           <div className="pixel-toolbar-right">
             <span className={`console-mode${targetingActive ? " targeting" : ""}`}>{targetingText}</span>
-            <EffectLegend />
+            <span
+              className="combat-onboarding-effect-anchor"
+              data-onboarding-active={onboardingStep === "read-status" ? "true" : undefined}
+            >
+              <EffectLegend />
+            </span>
           </div>
         </PixelPanel>
 
@@ -228,6 +300,7 @@ export function PixelCombatLayout({
           <div className="pixel-hand-row">
             {combat.hand.map((cardId, index) => {
               const card = getCardById(cardId);
+              const needsTarget = cardNeedsTarget(cardId);
               const isSelected = combat.selectedHandIndex === index;
               const isInsufficient = card.cost !== "X" && combat.player.energy < cardEffectiveCost(cardId, combat);
               return (
@@ -237,6 +310,12 @@ export function PixelCombatLayout({
                   className={`card${isSelected ? " selected inspected" : ""}${
                     inspectedCardIndex === index && !isSelected ? " inspected" : ""
                   }${isInsufficient ? " insufficient" : ""}`}
+                  data-onboarding-active={
+                    (onboardingStep === "play-untargeted-card" && !needsTarget) ||
+                    (onboardingStep === "select-targeted-card" && needsTarget)
+                      ? "true"
+                      : undefined
+                  }
                   disabled={!isPlayerTurn}
                   key={`${cardId}-${index}`}
                   onBlur={onCardBlur}
@@ -277,7 +356,13 @@ export function PixelCombatLayout({
             })}
           </div>
 
-          <button className="end-turn pixel-end-turn" disabled={!isPlayerTurn} onClick={onEndTurn} type="button">
+          <button
+            className="end-turn pixel-end-turn"
+            data-onboarding-active={onboardingStep === "end-turn" ? "true" : undefined}
+            disabled={!isPlayerTurn}
+            onClick={onEndTurn}
+            type="button"
+          >
             <span>Завершить</span> ход
           </button>
         </div>

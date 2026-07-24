@@ -65,6 +65,88 @@
   border-color: color-mix(in srgb, var(--danger) 50%, var(--line));
 }
 
+.combat-onboarding {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.55rem;
+  border: var(--outline-w) solid var(--outline);
+  background: color-mix(in srgb, var(--panel) 96%, var(--bg));
+  color: var(--ink);
+  padding: 0.35rem;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.combat-onboarding-progress {
+  color: var(--accent);
+  font-family: var(--pixel-display);
+  font-size: 0.55rem;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.combat-onboarding-copy {
+  display: grid;
+  gap: 0.12rem;
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  line-height: 1.3;
+}
+
+.combat-onboarding-copy strong {
+  color: var(--accent);
+  font-family: var(--pixel-display);
+  font-size: 0.58rem;
+  text-transform: uppercase;
+}
+
+.combat-onboarding-actions {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.combat-onboarding-actions button {
+  min-height: 44px;
+  border: 2px solid var(--outline);
+  background: var(--accent);
+  color: var(--outline);
+  padding: 0.3rem 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.combat-onboarding-actions .combat-onboarding-skip {
+  background: var(--panel);
+  color: var(--ink-soft);
+}
+
+.combat-onboarding-actions button:focus-visible,
+[data-onboarding-active="true"]:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+[data-onboarding-active="true"] {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.combat-onboarding-effect-anchor {
+  display: inline-flex;
+}
+
+@media (min-width: 40.001rem) {
+  .combat-onboarding {
+    position: absolute;
+    z-index: 1;
+    inset: calc(0.25rem + env(safe-area-inset-top)) 9rem 0.25rem;
+  }
+}
+
 .enemy {
   position: relative;
   appearance: none;
@@ -1155,6 +1237,21 @@
 }
 
 @media (max-width: 40rem) {
+  .combat-onboarding {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.3rem;
+  }
+
+  .combat-onboarding-copy,
+  .combat-onboarding-copy strong {
+    font-size: 0.52rem;
+  }
+
+  .combat-onboarding-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+
   .pixel-combat-screen {
     height: 100dvh;
     min-height: 0;
