@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ENEMIES } from "../data/enemies";
 import { generateMap } from "./mapGenerator";
 import { createRng } from "./rng";
 
@@ -71,5 +72,16 @@ describe("generateMap — ветвящийся граф Акта 1 (docs/06-map.
         expect(node.enemyIds).toBeUndefined();
       }
     }
+  });
+
+  it("seeded-выбор компартментов естественно достигает всех восьми рядовых ролей", () => {
+    const encountered = new Set<string>();
+    for (let seed = 0; seed < 256; seed++) {
+      const { nodes } = generateMap(createRng(seed));
+      for (const node of nodes) {
+        if (node.type === "compartment") node.enemyIds?.forEach((enemyId) => encountered.add(enemyId));
+      }
+    }
+    expect([...encountered].sort()).toEqual(ENEMIES.map((enemy) => enemy.id).sort());
   });
 });

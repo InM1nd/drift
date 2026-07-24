@@ -1,7 +1,7 @@
 import type { EnemyData } from "../types";
 
 /**
- * 3 рядовых врага отсека «Хорда». Паттерны — простые циклы (детерминированные),
+ * 8 рядовых врагов отсека «Хорда». Паттерны — простые циклы (детерминированные),
  * без взвешенного выбора — RNG здесь нужен только для тасования колоды и HP-ролла.
  * Полный ростер (+ элита/босс ниже) — docs/04-enemies.md.
  */
@@ -35,6 +35,58 @@ export const ENEMIES: EnemyData[] = [
       { kind: "applyStatus", status: "corrosion", stacks: 3, target: "player" },
       { kind: "applyStatus", status: "corrosion", stacks: 3, target: "player" },
       { kind: "damage", amount: 6 },
+    ],
+    pattern: { kind: "cycle", sequence: [0, 1, 2] },
+  },
+  {
+    id: "signal-jammer",
+    name: "Глушитель сигнала",
+    hpRange: [16, 20],
+    moveset: [
+      { kind: "applyStatus", status: "jamming", stacks: 1, target: "player" },
+      { kind: "damage", amount: 7 },
+    ],
+    pattern: { kind: "cycle", sequence: [0, 1] },
+  },
+  {
+    id: "pressure-loader",
+    name: "Бронепогрузчик",
+    hpRange: [20, 24],
+    moveset: [
+      { kind: "applyStatus", status: "stabilization", stacks: 1, target: "self" },
+      { kind: "block", amount: 5 },
+      { kind: "damage", amount: 7 },
+    ],
+    pattern: { kind: "cycle", sequence: [0, 1, 2] },
+  },
+  {
+    id: "corrosion-cutter",
+    name: "Коррозионный резак",
+    hpRange: [17, 21],
+    moveset: [
+      { kind: "damageWithStatus", amount: 3, status: "corrosion", stacks: 2 },
+      { kind: "damage", amount: 6 },
+    ],
+    pattern: { kind: "cycle", sequence: [0, 1] },
+  },
+  {
+    id: "telemetry-harvester",
+    name: "Сборщик телеметрии",
+    hpRange: [15, 19],
+    moveset: [
+      { kind: "block", amount: 4 },
+      { kind: "damagePerCardPlayed", perCard: 2 },
+    ],
+    pattern: { kind: "cycle", sequence: [0, 1] },
+  },
+  {
+    id: "failsafe-brute",
+    name: "Аварийный громила",
+    hpRange: [21, 25],
+    moveset: [
+      { kind: "applyStatus", status: "breach", stacks: 1, target: "self" },
+      { kind: "damage", amount: 11 },
+      { kind: "block", amount: 5 },
     ],
     pattern: { kind: "cycle", sequence: [0, 1, 2] },
   },

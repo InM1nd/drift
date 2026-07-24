@@ -175,3 +175,11 @@ npm run build
 ---
 
 Reviewer P0.2 accepted after amendments 1–6 on 2026-07-24; следующее действие — только P1.1.
+
+## P4.2 normal-enemy batch evidence
+
+Data-only кандидат расширяет `ENEMIES` с 3 до release floor в 8 ролей: `signal-jammer`, `pressure-loader`, `corrosion-cutter`, `telemetry-harvester`, `failsafe-brute`. Использованы только существующие `cycle`, `damage`, `block`, `applyStatus`, `damageWithStatus` и `damagePerCardPlayed`; engine primitives и генератор карты не менялись. Focused tests фиксируют полный цикл каждого врага, глобальную уникальность content id и достижимость всех восьми ролей seeded-выбором компартмента.
+
+**Visual handoff:** `pixel-art-director` нужен отдельный пакет из пяти 64×64 actor sprites с теми же id; до него `EnemySprite` корректно оставляет пустой декоративный слой, а имя, HP и intent остаются DOM-контрактом боя.
+
+**Presentation handoff:** новые действия уже покрыты существующими intent glyphs и resolver events. Новые event hooks не нужны; при P5 проверить различимость self-target intent у `pressure-loader`/`failsafe-brute`, динамический прогноз `telemetry-harvester` и reduced-motion feedback для комбинированного удара `corrosion-cutter`.
