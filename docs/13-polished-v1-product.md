@@ -62,6 +62,12 @@ Polished v1 — один законченный акт, понятный пер�
 
 Бюджет производительности: precache ≤3.5 MB без отдельного решения о росте; cold interactive ≤5 с на согласованном Slow-4G профиле; installed resume ≤2 с на целевых устройствах.
 
+### P6 automation evidence
+
+Локальный production-preview Chromium на 2026-07-26 закрепляет 390×844 combat/touch, 44×44 Effect Legend, оба пути награды (confirm/skip) с реальным входом в допустимый узел, полный R5 до победного Run End, миграцию legacy `drift-meta-v1` через настоящий IndexedDB и reload прогретой PWA-оболочки offline без console errors. R4 проверяет полный `activeCombatState`: один и тот же snapshot даёт byte-for-byte одинаковый следующий End Turn до и после reload, включая RNG/hand/deck/status/intent. Шесть Chromium E2E зелёные. Precache с локальными шрифтами — 3144.62 KiB, в пределах бюджета.
+
+Candidate Slow-4G профиль (150 ms RTT, 1.6 Mbps download, 750 Kbps upload, cold context, service worker blocked) показал interactive 1.16 с и последний ответ ресурса 3.96 с. Основные текстовые пары pixel-темы имеют contrast 7.95–16.48:1; `--danger` на `--bg` — 5.05:1. Это локальный automation gate, не закрытие релиза: installed resume ≤2 с и реальные iOS/Android install/offline/resume из R9 остаются обязательными.
+
 ## Отложено
 
 Второй акт, второй класс, новый `Effect.kind` ради единичной карты, native store wrapper, accounts/cloud saves, leaderboards/daily seeds, дополнительная meta-progression, landscape-first UI, drag-and-drop, полноценный OST, monetization и локализации не входят в polished v1.

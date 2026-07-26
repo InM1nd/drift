@@ -1,6 +1,6 @@
 name = "presentation"
 description = "dRift presentation integrator. Binds approved pixel assets to real combat and run events, then implements motion, sound, feedback, and reduced-motion-safe HUD behavior."
-model = "gpt-5.6"
+model = "gpt-5.6-sol"
 model_reasoning_effort = "high"
 sandbox_mode = "workspace-write"
 developer_instructions = """

@@ -29,15 +29,15 @@ npm run build               # PWA precache 3004.53 KiB
 
 | Роль | Model / effort | Права | Назначение |
 |---|---|---|---|
-| `drift-lead` | gpt-5.6 / ultra | write | зависимости, приёмка, scope |
-| `product-spec` | gpt-5.6 / high | write | product contract и решения |
-| `mobile-ux` | gpt-5.6 / high | write | 390×844, touch, onboarding, a11y |
-| `pixel-art-director` | gpt-5.6 / high | write | audit → asset brief → pixel assets |
-| `presentation` | gpt-5.6 / high | write | реальные event hooks, motion, SFX, reduced motion |
-| `core-systems` | gpt-5.6 / high | write | engine, XState, RNG, saves |
-| `content-balance` | gpt-5.6 / high | write | content batches и balance lab |
-| `qa-release` | gpt-5.6 / high | write | E2E, PWA, devices, release gate |
-| `reviewer` | gpt-5.6 / high | read-only | независимая приёмка |
+| `drift-lead` | gpt-5.6-sol / ultra | write | зависимости, приёмка, scope |
+| `product-spec` | gpt-5.6-sol / high | write | product contract и решения |
+| `mobile-ux` | gpt-5.6-sol / high | write | 390×844, touch, onboarding, a11y |
+| `pixel-art-director` | gpt-5.6-sol / high | write | audit → asset brief → pixel assets |
+| `presentation` | gpt-5.6-sol / high | write | реальные event hooks, motion, SFX, reduced motion |
+| `core-systems` | gpt-5.6-sol / high | write | engine, XState, RNG, saves |
+| `content-balance` | gpt-5.6-sol / high | write | content batches и balance lab |
+| `qa-release` | gpt-5.6-sol / high | write | E2E, PWA, devices, release gate |
+| `reviewer` | gpt-5.6-sol / high | read-only | независимая приёмка |
 | `scout` | gpt-5.6-terra / medium | read-only | discovery и ownership |
 | `docs-maintainer` | gpt-5.6-terra / medium | write | canonical docs после приёмки |
 
@@ -165,12 +165,33 @@ npm run build
 
 - **P0:** product contract, protected paths, ownership, baseline и independent plan review зафиксированы.
 - **P1:** P1.1 criteria и browser evidence приняты reviewer. Реализовано 2026-07-24: 390×844 scrollWidth/scrollHeight = 390/844, End Turn bottom = 768px, exact select → cancel → target-confirm подтверждён; protected map paths не менялись.
-- **P2:** Complete 2026-07-24. Eight persisted nonblocking steps cover first combat, reward and route; skip/replay/reload and 390×844/desktop evidence are accepted. P6 E2E must lock reward confirm/skip and valid route completion; accessibility polish must expand the Effect Legend touch area from 28px to 44px.
+- **P2:** Complete 2026-07-24. Eight persisted nonblocking steps cover first combat, reward and route; skip/replay/reload and 390×844/desktop evidence are accepted. Effect Legend touch target is now 44×44; P6 E2E закрепляет reward confirm/skip и выбор допустимой ветки.
 - **P3:** P3.1 candidate реализован: fixed seeds, named decks, шесть boss-сценариев, result log и change log существуют; scripted evidence не считается gameplay balance claim без внешних прогонов.
 - **P4:** content additions проходят recipes, deterministic tests и balance scenarios; второй акт не начинается до стабильности акта 1.
 - **P5:** asset brief предшествует asset creation; каждый feedback имеет real event source и reduced-motion fallback.
-- **P6:** critical E2E journey, PWA/device matrix, offline/install/resume, performance/contrast и quality gates выполнены; E2E явно закрепляет select → cancel → target-confirm, reward confirm/skip, valid route completion, and real `idbStorage → persist.rehydrate()` migration of a legacy `drift-meta-v1` save without onboarding.
+- **P6:** закрывается после critical E2E journey, PWA/device matrix, offline/install/resume, performance/contrast и quality gates; E2E обязан явно закрепить select → cancel → target-confirm, reward confirm/skip, valid route completion и real `idbStorage → persist.rehydrate()` migration of a legacy `drift-meta-v1` save without onboarding.
 - **P7:** external playtest evidence проверено; reviewer даёт accepted / accepted-with-follow-up / blocked / rejected, но не самооценка implementer.
+
+### P6.1 candidate evidence
+
+На 2026-07-26 production build и шесть Chromium E2E зелёные: mobile combat 390×844 с select → cancel → target-confirm; reward confirm/skip с persisted deck result и реальным входом в допустимый shop; legacy `drift-meta-v1` migration; warm PWA reload offline; и полный R5 new run → combat → reward → rest → elite → boss → victory. R4 фиксирует snapshot S → uninterrupted End Turn A → restore/reload → End Turn B и требует полного равенства `activeCombatState`, включая RNG/hand/deck/status/intent.
+
+PWA precache — 62 entries / 3144.62 KiB. Candidate Slow-4G (150 ms RTT, 1.6 Mbps down, 750 Kbps up, cold Chromium context без service worker) дал 1.16 с до interactive и 3.96 с до последнего resource response. Проверенные text contrast ratios pixel-темы: 7.95–16.48:1, `danger/bg` 5.05:1; hardcoded component color в `DevPanel.css` заменён существующим token. `npm audit --omit=dev` — 0 production vulnerabilities; 10 high findings полного audit находятся только в build-time цепочках Vite/Workbox, а предложенный audit downgrade не применён, потому что установленный `vite-plugin-pwa@1.3.0` является актуальной версией.
+
+Локальный automation gate принят. Полный P6/RC остаётся blocked только на physical installed resume и real-device R9 evidence; P7 дополнительно требует внешний playtest.
+
+### P7 / R9 external evidence gate
+
+Локальная автоматизация не заменяет физическую установку PWA и наблюдение реальных игроков. RC-решение требует следующих артефактов:
+
+| Evidence | Owner | Обязательный артефакт | Exit |
+|---|---|---|---|
+| R9 iOS | qa-release + device holder | модель/OS/browser, build hash, install, offline cold start, force-close resume, видео/скриншоты и outcome | pass / fail |
+| R9 Android | qa-release + device holder | модель/OS/browser, build hash, install, offline cold start, force-close resume, видео/скриншоты и outcome | pass / fail |
+| P7 usability | drift-lead + playtest owner | анонимизированные сессии, task/debrief sheet, итоги метрик из docs/13 | hypotheses evaluated |
+| P7 balance/retention | content-balance + drift-lead | seed/outcome/run records и причины начать или не начать второй заход | hypotheses evaluated |
+| Scope freeze | product owner | шесть решений docs/13 плюс target devices и согласованный Slow-4G профиль | decisions recorded |
+| RC verdict | reviewer | ссылки на все evidence выше и локальный P6 результат | accepted / follow-up / blocked / rejected |
 
 ---
 

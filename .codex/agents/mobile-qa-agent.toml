@@ -1,6 +1,6 @@
 name = "mobile-ux"
 description = "dRift mobile UX owner for 390×844 combat ergonomics, onboarding, touch behavior, accessibility, responsive layout, and browser evidence."
-model = "gpt-5.6"
+model = "gpt-5.6-sol"
 model_reasoning_effort = "high"
 sandbox_mode = "workspace-write"
 developer_instructions = """

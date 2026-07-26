@@ -215,7 +215,7 @@ export function PixelCombatLayout({
                 <PixelMedallion className="pixel-enemy-index">#{String(index + 1).padStart(2, "0")}</PixelMedallion>
                 {isSecondPhase ? <span className="pixel-enemy-phase">Фаза II</span> : null}
                 <div className="pixel-enemy-sprite-wrap">
-                  <EnemySprite enemyId={enemy.enemyId} hp={enemy.hp} />
+                  <EnemySprite enemyId={enemy.enemyId} secondPhase={isSecondPhase} />
                 </div>
                 <div className="enemy-name">{enemy.name}</div>
                 {intent ? (

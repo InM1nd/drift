@@ -28,9 +28,9 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Единственный смысл офлайн-кеша здесь — оболочка приложения (JS/CSS/HTML);
+        // Офлайн-кеш содержит полную оболочку приложения, включая локальные шрифты;
         // прогресс забега уже лежит в IndexedDB (см. docs/07-architecture.md), не в кеше SW.
-        globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff,woff2}'],
       },
     }),
   ],

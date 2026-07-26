@@ -392,7 +392,7 @@
 }
 
 .effect-legend summary {
-  min-height: 28px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   border: 1px solid var(--line);
@@ -980,23 +980,26 @@
 }
 
 :root[data-visual-style="pixel"] .enemy-sprite {
-  width: 64px;
-  height: 64px;
   margin-bottom: 0.4rem;
   filter: drop-shadow(0 4px 0 var(--outline));
 }
 
-:root[data-visual-style="pixel"] .sprite--guardian-hexapod {
+:root[data-visual-style="pixel"] .sprite-size--64 {
+  width: 64px;
+  height: 64px;
+}
+
+:root[data-visual-style="pixel"] .sprite-size--96 {
   width: 96px;
   height: 96px;
 }
 
-:root[data-visual-style="pixel"] .sprite--core-guardian {
+:root[data-visual-style="pixel"] .sprite-size--160 {
   width: 128px;
   height: 128px;
 }
 
-:root[data-visual-style="pixel"] .enemy:has(.sprite--core-guardian) {
+:root[data-visual-style="pixel"] .enemy:has(.sprite-size--160) {
   flex-basis: 15rem;
 }
 
@@ -1210,22 +1213,22 @@
 
   .card { width: 9rem; }
 
-  :root[data-visual-style="pixel"] .enemy-sprite {
+  :root[data-visual-style="pixel"] .sprite-size--64 {
     width: 96px;
     height: 96px;
   }
 
-  :root[data-visual-style="pixel"] .sprite--guardian-hexapod {
+  :root[data-visual-style="pixel"] .sprite-size--96 {
     width: 136px;
     height: 136px;
   }
 
-  :root[data-visual-style="pixel"] .sprite--core-guardian {
+  :root[data-visual-style="pixel"] .sprite-size--160 {
     width: 180px;
     height: 180px;
   }
 
-  :root[data-visual-style="pixel"] .enemy:has(.sprite--core-guardian) {
+  :root[data-visual-style="pixel"] .enemy:has(.sprite-size--160) {
     flex-basis: 18rem;
   }
 
@@ -1459,7 +1462,7 @@
     padding-block: 0.2rem;
   }
 
-  .pixel-combat-screen .pixel-enemy-sprite-wrap .sprite--core-guardian {
+  .pixel-combat-screen .pixel-enemy-sprite-wrap .sprite-size--160 {
     width: 10rem;
     height: 10rem;
   }

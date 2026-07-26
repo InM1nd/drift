@@ -1,6 +1,6 @@
 name = "drift-lead"
 description = "Primary dRift coordinator. Breaks a release goal into bounded, dependency-aware tasks; delegates independent work to the project specialists and integrates only verified results."
-model = "gpt-5.6"
+model = "gpt-5.6-sol"
 model_reasoning_effort = "ultra"
 sandbox_mode = "workspace-write"
 developer_instructions = """

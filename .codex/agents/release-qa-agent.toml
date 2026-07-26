@@ -1,6 +1,6 @@
 name = "qa-release"
 description = "dRift QA and release owner for E2E coverage, browser verification, PWA/offline readiness, device matrix, performance, contrast, and release gates."
-model = "gpt-5.6"
+model = "gpt-5.6-sol"
 model_reasoning_effort = "high"
 sandbox_mode = "workspace-write"
 developer_instructions = """

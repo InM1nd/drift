@@ -1,6 +1,6 @@
 name = "core-systems"
 description = "dRift gameplay-systems engineer for combat rules, XState, Zustand run state, RNG, saves, and deterministic engine tests. Use for mechanics and state bugs or new declarative content support."
-model = "gpt-5.6"
+model = "gpt-5.6-sol"
 model_reasoning_effort = "high"
 sandbox_mode = "workspace-write"
 developer_instructions = """
