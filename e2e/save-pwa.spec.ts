@@ -159,11 +159,11 @@ for (const rewardPath of ["confirm", "skip"] as const) {
       await page.getByRole("button", { name: "Пропустить", exact: true }).click();
     }
 
-    const allowedNext = page.locator(
-      "button[data-map-node='route-left'], button[data-map-node='route-right']",
-    );
-    await expect(allowedNext).toHaveCount(2);
-    await page.locator("button[data-map-node='route-left']").click();
+    const routeLeft = page.getByRole("button", { name: /Левый шлюз/i });
+    const routeRight = page.getByRole("button", { name: /Правый шлюз/i });
+    await expect(routeLeft).toBeVisible();
+    await expect(routeRight).toBeVisible();
+    await routeLeft.click();
     const enterRoute = page.getByRole("button", { name: "Войти: Левый шлюз →" });
     await expect(enterRoute).toBeVisible();
     await enterRoute.click();

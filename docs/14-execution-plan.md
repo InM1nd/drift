@@ -180,6 +180,10 @@ PWA precache — 62 entries / 3144.62 KiB. Candidate Slow-4G (150 ms RTT, 1.6 Mb
 
 Локальный automation gate принят. Полный P6/RC остаётся blocked только на physical installed resume и real-device R9 evidence; P7 дополнительно требует внешний playtest.
 
+### GitHub Pages deployment candidate
+
+Кандидат для публичного `InM1nd/drift` сохраняет локальный Vite/PWA base `/`, а Pages workflow собирает с `VITE_BASE_PATH=/drift/` и публикует `dist` через official GitHub Pages actions только после typecheck, unit tests и lint. Чистая committed-сборка содержит 64 precache entries / 3243.28 KiB и остаётся в бюджете ≤3.5 MB; отличие от локальных 62 / 3144.62 KiB объясняется двумя защищёнными map PNG, staged deletion которых не включался без отдельного разрешения владельца. Внешний deploy в рамках подготовки не выполнялся; опубликованный `/drift/` должен пройти smoke install/offline/resume вместе с физическим R9 evidence.
+
 ### P7 / R9 external evidence gate
 
 Локальная автоматизация не заменяет физическую установку PWA и наблюдение реальных игроков. RC-решение требует следующих артефактов:
