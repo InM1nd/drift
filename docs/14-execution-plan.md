@@ -193,6 +193,54 @@ PWA precache — 62 entries / 3144.62 KiB. Candidate Slow-4G (150 ms RTT, 1.6 Mb
 | Scope freeze | product owner | шесть решений docs/13 плюс target devices и согласованный Slow-4G профиль | decisions recorded |
 | RC verdict | reviewer | ссылки на все evidence выше и локальный P6 результат | accepted / follow-up / blocked / rejected |
 
+### P7 closed-playtest protocol
+
+Использовать один лист на анонимизированную сессию; до старта получить согласие на запись наблюдений/экрана. `session_id` — случайный идентификатор без имени, email, аккаунта или иных персональных данных.
+
+```text
+session_id:
+consent: yes / no
+date_time_start (ISO 8601):
+device: model / OS / browser / viewport
+build: hash / URL
+run: Threat / seed / run number
+```
+
+Наблюдатель не подсказывает и не объясняет механику. Записать начало/конец каждого задания в ISO 8601, исход (`done` / `failed` / `abandoned`) и дословную причину остановки.
+
+| # | Задание без подсказки | Наблюдаемый результат |
+|---:|---|---|
+| 1 | Начать новый Threat 0 забег и пройти первый бой. | исход боя; понимает ли intent/Заряд/Щит без помощи |
+| 2 | Разыграть targeted Протокол и отменить выбор до розыгрыша. | select → cancel → target-confirm либо причина сбоя |
+| 3 | Получить награду и самостоятельно выбрать или пропустить её. | выбор/skip и время |
+| 4 | Выбрать следующий маршрут. | выбранный узел и сформулированная причина |
+| 5 | Продолжить до конца забега или добровольной остановки. | victory/loss/stop, duration, seed |
+| 6 | После завершения решить, начинать ли второй заход. | started / not started и причина |
+
+Собирать только метрики из `docs/13`: `run_duration = date_time_end − date_time_start` (цель медианы 25–40 мин); `onboarding_duration` (≤5 мин); Threat 0 win rate первого забега (25–40%) и забегов 3–5 (45–60%); долю объяснимых поражений (≥80%); second-run started (≥50%) и конкретную причину вернуться (≥70%). Не считать отсутствующие/прерванные данные успехом.
+
+Короткий debrief, дословно:
+
+```text
+Что, по-вашему, собирался сделать враг (intent)?
+Что делают Заряд и Щит?
+Если проиграли: какое решение или риск привели к поражению?
+Начнёте второй заход сейчас? Почему / почему нет?
+```
+
+Для каждого физического устройства отдельно выполнить и записать `pass/fail`, timestamp и evidence link: install PWA → offline cold start → начать/продвинуть забег → force-close браузер/PWA → запустить снова offline → проверить resume. Поля обязательны для iOS и Android: модель, OS, browser, build hash, session_id, install outcome, offline start outcome, force-close resume outcome, видео/скриншот.
+
+| RC aggregation row | Значение |
+|---|---|
+| sessions / consented |  |
+| Threat 0 first-run: n / wins / win rate / median duration / median onboarding |  |
+| Threat 0 runs 3–5: n / wins / win rate |  |
+| losses: n / explainable / rate |  |
+| second-run: eligible / started / rate / concrete return reasons |  |
+| iOS install / offline cold start / force-close resume |  |
+| Android install / offline cold start / force-close resume |  |
+| build hashes, excluded/incomplete sessions, evidence links |  |
+
 ---
 
 Reviewer P0.2 accepted after amendments 1–6 on 2026-07-24; следующее действие — только P1.1.
