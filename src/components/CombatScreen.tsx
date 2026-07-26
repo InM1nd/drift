@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useMachine } from "@xstate/react";
+import { playUiCue, type CueKind } from "../audio/uiCues";
 import { combatMachine } from "../engine/combatMachine";
 import { createInitialCombatState } from "../engine/combatState";
 import type { CombatState, EnemyCombatantState } from "../engine/combatState";
@@ -8,11 +9,16 @@ import { peekNextMove } from "../engine/enemyAi";
 import { getCardById } from "../data/cards";
 import { getInjectorById } from "../data/injectors";
 import { getMapNodeById } from "../data/mapNodes";
+import { useMetaStore } from "../state/metaStore";
 import { useRunStore } from "../state/runStore";
 import { GameMenu } from "./GameMenu";
 import { AttackIcon, RepairIcon, ShieldIcon, type PixelInjectorKind } from "./icons";
 import { STATUS_ICONS } from "./statusIcons";
 import { PixelCombatLayout } from "./pixel/PixelCombatLayout";
+import {
+  deriveCombatPresentation,
+  type CombatPresentationFrame,
+} from "./combatPresentation";
 import "./CombatScreen.css";
 
 const PHASE_LABELS: Record<string, string> = {
@@ -32,10 +38,6 @@ function cardEffectiveCost(cardId: string, combat: CombatState): number {
   const card = getCardById(cardId);
   if (card.cost === "X") return combat.player.energy;
   return Math.max(0, card.cost - combat.player.nextCardCostReduction);
-}
-
-function usesTouchInspection(): boolean {
-  return window.matchMedia("(hover: none), (pointer: coarse)").matches || navigator.maxTouchPoints > 0;
 }
 
 function intentFor(enemy: EnemyCombatantState, combat: CombatState): { icon: ReactNode; text: ReactNode } | null {
@@ -78,6 +80,9 @@ export function CombatScreen() {
   const ownedModuleIds = useRunStore((s) => s.ownedModuleIds);
   const carriedOverdrive = useRunStore((s) => s.carriedOverdrive);
   const injectorIds = useRunStore((s) => s.injectorIds);
+  const onboardingStep = useMetaStore((s) => s.onboarding.currentStep);
+  const completeOnboardingStep = useMetaStore((s) => s.completeOnboardingStep);
+  const skipOnboarding = useMetaStore((s) => s.skipOnboarding);
 
   const [state, send] = useMachine(combatMachine, {
     input: {
@@ -101,20 +106,14 @@ export function CombatScreen() {
   const selectedInjector = selectedInjectorId ? getInjectorById(selectedInjectorId) : null;
   const selectedAction = selectedCard?.name ?? selectedInjector?.name ?? "Действие не выбрано";
   const playerHpPercent = Math.max(0, (combat.player.hp / combat.player.maxHp) * 100);
-  const [combatNotice, setCombatNotice] = useState<{ text: string; kind: "system" | "warning" | "damage" } | null>(null);
+  const [combatNotice, setCombatNotice] = useState<{ text: string; kind: CueKind } | null>(null);
+  const [presentationFrame, setPresentationFrame] = useState<CombatPresentationFrame | null>(null);
   const [inspectedCardIndex, setInspectedCardIndex] = useState<number | null>(null);
+  const previousCombatRef = useRef(combat);
+  const presentationTimeoutRef = useRef<number | null>(null);
   const selectedCardNeedsTarget = selectedCardId ? cardNeedsTarget(selectedCardId) : false;
   const targetingActive = selectedCardNeedsTarget || selectedInjector !== null;
   const lowHull = playerHpPercent <= 30;
-  const hasStatuses =
-    Object.keys(combat.player.statuses).length > 0 || combat.enemies.some((enemy) => Object.keys(enemy.statuses).length > 0);
-  const logPulse = useMemo(() => {
-    const line = combat.log.at(-1);
-    if (!line) return null;
-    if (line.includes("урона")) return { kind: "damage" as const, text: line };
-    if (line.includes("получ")) return { kind: "warning" as const, text: line };
-    return { kind: "system" as const, text: line };
-  }, [combat.log]);
 
   // Зеркалим состояние боя в runStore при каждом изменении — это и есть
   // снапшот для восстановления после перезагрузки (см. runStore.ts).
@@ -123,11 +122,37 @@ export function CombatScreen() {
   }, [combat]);
 
   useEffect(() => {
-    if (!logPulse) return;
-    setCombatNotice(logPulse);
+    if (!combatNotice) return;
     const timeout = window.setTimeout(() => setCombatNotice(null), 1400);
     return () => window.clearTimeout(timeout);
-  }, [logPulse]);
+  }, [combatNotice]);
+
+  useEffect(() => {
+    const previous = previousCombatRef.current;
+    previousCombatRef.current = combat;
+    const nextFrame = deriveCombatPresentation(previous, combat);
+    if (!nextFrame) return;
+
+    if (presentationTimeoutRef.current !== null) {
+      window.clearTimeout(presentationTimeoutRef.current);
+    }
+    setPresentationFrame(nextFrame);
+    if (nextFrame.notice) setCombatNotice(nextFrame.notice);
+    if (nextFrame.cue) playUiCue(nextFrame.cue);
+    presentationTimeoutRef.current = window.setTimeout(() => {
+      setPresentationFrame(null);
+      presentationTimeoutRef.current = null;
+    }, 560);
+  }, [combat]);
+
+  useEffect(
+    () => () => {
+      if (presentationTimeoutRef.current !== null) {
+        window.clearTimeout(presentationTimeoutRef.current);
+      }
+    },
+    [],
+  );
 
   function injectorGlyphKind(id: string): PixelInjectorKind {
     if (id === "overdrive-stim") return "overdriveStim";
@@ -138,52 +163,71 @@ export function CombatScreen() {
     return "empInjector";
   }
 
-  useEffect(() => {
-    if (!targetingActive) return;
-    if (window.localStorage.getItem("drift-hint-targeting-seen")) return;
-    setCombatNotice({ kind: "system", text: "Подсказка: выбери цель в театре, чтобы подтвердить протокол." });
-    window.localStorage.setItem("drift-hint-targeting-seen", "1");
-  }, [targetingActive]);
-
-  useEffect(() => {
-    if (!hasStatuses) return;
-    if (window.localStorage.getItem("drift-hint-status-seen")) return;
-    setCombatNotice({ kind: "system", text: "Подсказка: наведи курсор на статус-чип, чтобы увидеть расшифровку эффекта." });
-    window.localStorage.setItem("drift-hint-status-seen", "1");
-  }, [hasStatuses]);
-
   function handleResolved() {
     useRunStore
       .getState()
       .resolveCombat(state.value as "victory" | "defeat", combat.player.hp, combat.player.statuses.overdrive ?? 0);
   }
 
-  function handleSelectCard(index: number) {
+  function handleSelectCard(index: number): boolean {
     const cardId = combat.hand[index];
-    if (!cardId || !isPlayerTurn) return;
+    if (!cardId || !isPlayerTurn) return false;
     const cost = cardEffectiveCost(cardId, combat);
     const card = getCardById(cardId);
     const isAffordable = card.cost === "X" || combat.player.energy >= cost;
     if (!isAffordable) {
       setCombatNotice({ kind: "warning", text: `Недостаточно заряда. Нужно ${cost}, доступно ${combat.player.energy}.` });
-      return;
+      return false;
     }
     send({ type: "SELECT_CARD", index });
+    return true;
   }
 
   function handleCardActivate(index: number) {
-    if (usesTouchInspection() && inspectedCardIndex !== index) {
-      setInspectedCardIndex(index);
+    const cardId = combat.hand[index];
+    const isSelected = combat.selectedHandIndex === index;
+    const needsTarget = cardId ? cardNeedsTarget(cardId) : false;
+    setInspectedCardIndex(cardId && !isSelected && needsTarget ? index : null);
+    if (!handleSelectCard(index)) return;
+    if (needsTarget && !isSelected) {
+      completeOnboardingStep("select-targeted-card");
+    } else if (!needsTarget) {
+      completeOnboardingStep("play-untargeted-card");
+    }
+  }
+
+  function handleCancelSelection() {
+    if (combat.selectedHandIndex !== null) {
+      setInspectedCardIndex(null);
+      send({ type: "SELECT_CARD", index: combat.selectedHandIndex });
       return;
     }
-    setInspectedCardIndex(null);
-    handleSelectCard(index);
+    if (combat.selectedInjectorIndex !== null) {
+      send({ type: "SELECT_INJECTOR", index: combat.selectedInjectorIndex });
+    }
+  }
+
+  function handleTargetEnemy(index: number) {
+    send({ type: "TARGET_ENEMY", index });
+    if (selectedCardNeedsTarget) completeOnboardingStep("choose-target");
+  }
+
+  function handleEndTurn() {
+    send({ type: "END_TURN" });
+    completeOnboardingStep("end-turn");
+  }
+
+  function handleAcknowledgeOnboarding() {
+    if (onboardingStep === "inspect-intent" || onboardingStep === "read-status") {
+      completeOnboardingStep(onboardingStep);
+    }
   }
 
   return (
     <>
       <PixelCombatLayout
         cardEffectiveCost={cardEffectiveCost}
+        cardNeedsTarget={cardNeedsTarget}
         combat={combat}
         combatNotice={combatNotice}
         injectorGlyphKind={injectorGlyphKind}
@@ -195,19 +239,20 @@ export function CombatScreen() {
         nodeSeed={node.id}
         nodeType={node.type}
         onCardActivate={handleCardActivate}
-        onCardBlur={() => {
-          if (!usesTouchInspection()) setInspectedCardIndex(null);
-        }}
-        onCardFocus={(index) => {
-          if (!usesTouchInspection()) setInspectedCardIndex(index);
-        }}
+        onCardBlur={() => setInspectedCardIndex(null)}
+        onCardFocus={(index) => setInspectedCardIndex(index)}
         onCardMouseEnter={(index) => setInspectedCardIndex(index)}
         onCardMouseLeave={() => setInspectedCardIndex(null)}
-        onEndTurn={() => send({ type: "END_TURN" })}
+        onCancelSelection={handleCancelSelection}
+        onAcknowledgeOnboarding={handleAcknowledgeOnboarding}
+        onEndTurn={handleEndTurn}
         onResolve={handleResolved}
         onSelectInjector={(index) => send({ type: "SELECT_INJECTOR", index })}
-        onTargetEnemy={(index) => send({ type: "TARGET_ENEMY", index })}
+        onSkipOnboarding={skipOnboarding}
+        onTargetEnemy={handleTargetEnemy}
+        onboardingStep={onboardingStep}
         phaseLabel={phaseLabel}
+        presentationFrame={presentationFrame}
         selectedAction={selectedAction}
         stateValue={String(state.value)}
         targetingActive={targetingActive}

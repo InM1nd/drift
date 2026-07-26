@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { BOSS_ENEMIES, ELITE_ENEMIES, ENEMIES } from "../data/enemies";
 import { generateMap } from "./mapGenerator";
 import { createRng } from "./rng";
 
@@ -71,5 +72,30 @@ describe("generateMap — ветвящийся граф Акта 1 (docs/06-map.
         expect(node.enemyIds).toBeUndefined();
       }
     }
+  });
+
+  it("seeded-выбор компартментов естественно достигает всех восьми рядовых ролей", () => {
+    const encountered = new Set<string>();
+    for (let seed = 0; seed < 256; seed++) {
+      const { nodes } = generateMap(createRng(seed));
+      for (const node of nodes) {
+        if (node.type === "compartment") node.enemyIds?.forEach((enemyId) => encountered.add(enemyId));
+      }
+    }
+    expect([...encountered].sort()).toEqual(ENEMIES.map((enemy) => enemy.id).sort());
+  });
+
+  it("seeded-выбор достигает всех элит и обеих конфигураций босса", () => {
+    const encounteredElites = new Set<string>();
+    const encounteredBosses = new Set<string>();
+    for (let seed = 0; seed < 256; seed++) {
+      const { nodes } = generateMap(createRng(seed));
+      for (const node of nodes) {
+        if (node.type === "elite") node.enemyIds?.forEach((enemyId) => encounteredElites.add(enemyId));
+        if (node.type === "boss") node.enemyIds?.forEach((enemyId) => encounteredBosses.add(enemyId));
+      }
+    }
+    expect([...encounteredElites].sort()).toEqual(ELITE_ENEMIES.map((enemy) => enemy.id).sort());
+    expect([...encounteredBosses].sort()).toEqual(BOSS_ENEMIES.map((enemy) => enemy.id).sort());
   });
 });

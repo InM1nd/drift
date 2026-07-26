@@ -65,6 +65,92 @@
   border-color: color-mix(in srgb, var(--danger) 50%, var(--line));
 }
 
+.combat-notice.success {
+  border-color: color-mix(in srgb, var(--status-corrosion) 50%, var(--line));
+}
+
+.combat-onboarding {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.55rem;
+  border: var(--outline-w) solid var(--outline);
+  background: color-mix(in srgb, var(--panel) 96%, var(--bg));
+  color: var(--ink);
+  padding: 0.35rem;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.combat-onboarding-progress {
+  color: var(--accent);
+  font-family: var(--pixel-display);
+  font-size: 0.55rem;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.combat-onboarding-copy {
+  display: grid;
+  gap: 0.12rem;
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  line-height: 1.3;
+}
+
+.combat-onboarding-copy strong {
+  color: var(--accent);
+  font-family: var(--pixel-display);
+  font-size: 0.58rem;
+  text-transform: uppercase;
+}
+
+.combat-onboarding-actions {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.combat-onboarding-actions button {
+  min-height: 44px;
+  border: 2px solid var(--outline);
+  background: var(--accent);
+  color: var(--outline);
+  padding: 0.3rem 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.combat-onboarding-actions .combat-onboarding-skip {
+  background: var(--panel);
+  color: var(--ink-soft);
+}
+
+.combat-onboarding-actions button:focus-visible,
+[data-onboarding-active="true"]:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+[data-onboarding-active="true"] {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.combat-onboarding-effect-anchor {
+  display: inline-flex;
+}
+
+@media (min-width: 40.001rem) {
+  .combat-onboarding {
+    position: absolute;
+    z-index: 1;
+    inset: calc(0.25rem + env(safe-area-inset-top)) 9rem 0.25rem;
+  }
+}
+
 .enemy {
   position: relative;
   appearance: none;
@@ -306,7 +392,7 @@
 }
 
 .effect-legend summary {
-  min-height: 28px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   border: 1px solid var(--line);
@@ -894,23 +980,26 @@
 }
 
 :root[data-visual-style="pixel"] .enemy-sprite {
-  width: 64px;
-  height: 64px;
   margin-bottom: 0.4rem;
   filter: drop-shadow(0 4px 0 var(--outline));
 }
 
-:root[data-visual-style="pixel"] .sprite--guardian-hexapod {
+:root[data-visual-style="pixel"] .sprite-size--64 {
+  width: 64px;
+  height: 64px;
+}
+
+:root[data-visual-style="pixel"] .sprite-size--96 {
   width: 96px;
   height: 96px;
 }
 
-:root[data-visual-style="pixel"] .sprite--core-guardian {
+:root[data-visual-style="pixel"] .sprite-size--160 {
   width: 128px;
   height: 128px;
 }
 
-:root[data-visual-style="pixel"] .enemy:has(.sprite--core-guardian) {
+:root[data-visual-style="pixel"] .enemy:has(.sprite-size--160) {
   flex-basis: 15rem;
 }
 
@@ -979,15 +1068,94 @@
   margin: 0 0.75rem calc(0.75rem + env(safe-area-inset-bottom));
 }
 
+:root[data-visual-style="pixel"] .pixel-enemy-phase {
+  justify-self: center;
+  border: 1px solid var(--energy);
+  background: color-mix(in srgb, var(--energy) 12%, var(--panel));
+  color: var(--energy);
+  padding: 0.1rem 0.3rem;
+  font-family: var(--pixel-display);
+  font-size: 0.48rem;
+  text-transform: uppercase;
+}
+
+:root[data-visual-style="pixel"] .pixel-enemy-card.presentation-hit,
+:root[data-visual-style="pixel"] .pixel-player-panel.presentation-hit {
+  border-color: var(--danger);
+}
+
+:root[data-visual-style="pixel"] .pixel-enemy-card.presentation-death {
+  border-color: var(--ink-soft);
+  filter: saturate(0.2);
+}
+
+:root[data-visual-style="pixel"] .pixel-enemy-card.presentation-phase {
+  border-color: var(--status-jamming);
+  box-shadow: inset 0 0 0 1px var(--ink), 0 0 0 2px var(--status-jamming);
+}
+
+:root[data-visual-style="pixel"] .pixel-enemy-card.presentation-shield,
+:root[data-visual-style="pixel"] .pixel-player-panel.presentation-shield {
+  border-color: var(--status-stabilization);
+}
+
+:root[data-visual-style="pixel"] .pixel-player-panel.presentation-heal {
+  border-color: var(--status-corrosion);
+}
+
+:root[data-visual-style="pixel"] .pixel-player-panel.presentation-energy .pixel-meter-energy,
+:root[data-visual-style="pixel"] .pixel-player-panel.presentation-shield .pixel-meter-stabilization {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+:root[data-visual-style="pixel"] .pixel-hand-row.presentation-card-play {
+  outline: 1px solid color-mix(in srgb, var(--accent) 54%, transparent);
+}
+
+:root[data-visual-style="pixel"] .card.presentation-selected {
+  box-shadow: inset 0 0 0 1px var(--ink), 0 0 0 2px var(--energy);
+}
+
+:root[data-visual-style="pixel"] .pixel-combat-header.presentation-active {
+  border-bottom-color: var(--energy);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   :root[data-visual-style="pixel"] .card,
 :root[data-visual-style="pixel"] .injector {
     animation: pixel-jump 180ms steps(3, end) both;
   }
 
-  :root[data-visual-style="pixel"] .combat-screen.damage-flash .enemy.targeted .combat-sprite,
-:root[data-visual-style="pixel"] .combat-screen.damage-flash .enemy.damaged .combat-sprite {
+  :root[data-visual-style="pixel"] .pixel-enemy-card.presentation-hit .combat-sprite,
+  :root[data-visual-style="pixel"] .pixel-player-panel.presentation-hit .combat-sprite {
     animation: pixel-damage-flash 110ms steps(2, end);
+  }
+
+  :root[data-visual-style="pixel"] .pixel-enemy-card.presentation-death .combat-sprite {
+    animation: pixel-defeat 300ms steps(4, end) both;
+  }
+
+  :root[data-visual-style="pixel"] .pixel-enemy-card.presentation-phase .combat-sprite {
+    animation: pixel-phase-change 360ms steps(4, end);
+  }
+
+  :root[data-visual-style="pixel"] .pixel-player-panel.presentation-heal .combat-sprite,
+  :root[data-visual-style="pixel"] .pixel-player-panel.presentation-shield .pixel-meter-stabilization,
+  :root[data-visual-style="pixel"] .pixel-player-panel.presentation-energy .pixel-meter-energy {
+    animation: pixel-system-pulse 240ms steps(3, end);
+  }
+
+  :root[data-visual-style="pixel"] .pixel-hand-row.presentation-card-play {
+    animation: pixel-card-play 180ms steps(3, end);
+  }
+
+  :root[data-visual-style="pixel"] .card.presentation-selected {
+    animation: pixel-card-selected 160ms steps(2, end) both;
+  }
+
+  :root[data-visual-style="pixel"] .pixel-combat-header.presentation-active {
+    animation: pixel-turn-change 260ms steps(3, end);
   }
 }
 
@@ -1003,6 +1171,36 @@
   100% { filter: brightness(1); }
 }
 
+@keyframes pixel-defeat {
+  0% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0.28; transform: translateY(4px); }
+}
+
+@keyframes pixel-phase-change {
+  0%, 100% { filter: brightness(1); transform: scale(1); }
+  50% { filter: brightness(1.8) contrast(1.2); transform: scale(1.04); }
+}
+
+@keyframes pixel-system-pulse {
+  0%, 100% { filter: brightness(1); transform: scale(1); }
+  50% { filter: brightness(1.45); transform: scale(1.02); }
+}
+
+@keyframes pixel-card-play {
+  0%, 100% { opacity: 1; transform: translateY(0); }
+  50% { opacity: 0.78; transform: translateY(-3px); }
+}
+
+@keyframes pixel-card-selected {
+  from { transform: translateY(0); }
+  to { transform: translateY(-3px); }
+}
+
+@keyframes pixel-turn-change {
+  0%, 100% { opacity: 1; transform: translateY(0); }
+  50% { opacity: 0.68; transform: translateY(2px); }
+}
+
 @media (min-width: 42rem) {
   .enemy {
     flex-basis: 16rem;
@@ -1015,22 +1213,22 @@
 
   .card { width: 9rem; }
 
-  :root[data-visual-style="pixel"] .enemy-sprite {
+  :root[data-visual-style="pixel"] .sprite-size--64 {
     width: 96px;
     height: 96px;
   }
 
-  :root[data-visual-style="pixel"] .sprite--guardian-hexapod {
+  :root[data-visual-style="pixel"] .sprite-size--96 {
     width: 136px;
     height: 136px;
   }
 
-  :root[data-visual-style="pixel"] .sprite--core-guardian {
+  :root[data-visual-style="pixel"] .sprite-size--160 {
     width: 180px;
     height: 180px;
   }
 
-  :root[data-visual-style="pixel"] .enemy:has(.sprite--core-guardian) {
+  :root[data-visual-style="pixel"] .enemy:has(.sprite-size--160) {
     flex-basis: 18rem;
   }
 
@@ -1151,6 +1349,122 @@
   .end-turn {
     min-width: 7.5rem;
     padding-inline: 0.55rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  .combat-onboarding {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.3rem;
+  }
+
+  .combat-onboarding-copy,
+  .combat-onboarding-copy strong {
+    font-size: 0.52rem;
+  }
+
+  .combat-onboarding-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+
+  .pixel-combat-screen {
+    height: 100dvh;
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    overflow: hidden;
+  }
+
+  .pixel-combat-screen .pixel-combat-stage {
+    min-height: 0;
+  }
+
+  .pixel-combat-screen .pixel-cockpit {
+    gap: 0.35rem;
+    padding: 0.4rem 0.55rem calc(0.45rem + env(safe-area-inset-bottom));
+  }
+
+  .pixel-combat-screen .pixel-player-panel {
+    grid-template-columns: 4.15rem minmax(0, 1fr);
+    gap: 0.35rem;
+    padding: 0.35rem;
+  }
+
+  .pixel-combat-screen .pixel-player-avatar {
+    width: 4.15rem;
+    min-height: 4.15rem;
+  }
+
+  .pixel-combat-screen .pixel-player-avatar .combat-sprite {
+    width: 4rem;
+    height: 4rem;
+  }
+
+  .pixel-combat-screen .pixel-player-vitals {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.22rem;
+  }
+
+  .pixel-combat-screen .pixel-meter {
+    gap: 0.12rem;
+    padding: 0.22rem;
+  }
+
+  .pixel-combat-screen .pixel-meter-label {
+    font-size: 0.42rem;
+  }
+
+  .pixel-combat-screen .pixel-meter-value {
+    font-size: 0.7rem;
+  }
+
+  .pixel-combat-screen .pixel-meter-value small {
+    display: none;
+  }
+
+  .pixel-combat-screen .pixel-meter-track {
+    height: 5px;
+  }
+
+  .pixel-combat-screen .pixel-combat-toolbar {
+    flex-direction: row;
+    align-items: center;
+    padding: 0.35rem;
+  }
+
+  .pixel-combat-screen .pixel-toolbar-left,
+  .pixel-combat-screen .pixel-toolbar-right {
+    gap: 0.25rem;
+  }
+
+  .pixel-combat-screen .pixel-hand-row .card {
+    width: 8rem;
+    min-height: 6.7rem;
+  }
+
+  .pixel-combat-screen .pixel-end-turn {
+    align-self: stretch;
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+  }
+
+  .pixel-combat-screen .pixel-battle-log {
+    padding: 0.3rem 0.4rem;
+  }
+
+  .pixel-combat-screen .pixel-log-title {
+    margin-bottom: 0.15rem;
+  }
+
+  .pixel-combat-screen .pixel-battle-log .log-lines {
+    max-height: 1.4rem;
+    padding-block: 0.2rem;
+  }
+
+  .pixel-combat-screen .pixel-enemy-sprite-wrap .sprite-size--160 {
+    width: 10rem;
+    height: 10rem;
   }
 }
 

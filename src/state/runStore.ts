@@ -10,6 +10,12 @@ import { getMapNodeById } from "../data/mapNodes";
 import { CARDS, STARTER_DECK_IDS, getCardById } from "../data/cards";
 import { MODULES } from "../data/modules";
 import { INJECTORS } from "../data/injectors";
+import {
+  SIGNAL_EVENTS,
+  getSignalEventById,
+  resolveSignalOption,
+  type SignalOutcomeData,
+} from "../data/events";
 import { useMetaStore } from "./metaStore";
 import type { MapNodeData, RunScreen, ShopOffer } from "../types";
 
@@ -77,13 +83,10 @@ interface RunState {
     text: string;
     sticky?: boolean;
   } | null;
+  /** Выбранная по seed строка события. null в старом сейве означает legacy-контейнер. */
+  activeSignalEventId: string | null;
   /** Результат события "Сигнал", подтверждается игроком на EventScreen. */
-  signalOutcome: {
-    kind: "success" | "damage";
-    text: string;
-    creditsDelta: number;
-    damage: number;
-  } | null;
+  signalOutcome: SignalOutcomeData | null;
   /** Кредиты, полученные за последний бой перед RewardScreen. */
   lastCombatRewardCredits: number;
   /** Флаг только для завершённого забега: была ли в этом конце разблокировка угрозы. */
@@ -97,6 +100,7 @@ interface RunActions {
   claimReward: (cardId: string | null) => void;
   buyShopOffer: (offer: ShopOffer) => void;
   payRemoveCard: (index: number) => void;
+  resolveSignalOption: (optionId: string) => void;
   resolveSignalHack: () => void;
   acknowledgeSignalOutcome: () => void;
   skipSignal: () => void;
@@ -146,6 +150,7 @@ function createInitialRunState(seed: number, threatLevel = 0): RunState {
     pendingInjectorId: null,
     threatLevel,
     uiNotice: null,
+    activeSignalEventId: null,
     signalOutcome: null,
     lastCombatRewardCredits: 0,
     lastRunUnlockedThreat: false,
@@ -212,8 +217,13 @@ export const useRunStore = create<RunStore>()(
           set({ screen: "shop", rng, shopOffers: [...cardOffers, ...moduleOffers, ...injectorOffers] });
           return;
         }
-        const screenByType: Record<string, RunScreen> = { rest: "rest", signal: "event" };
-        set({ screen: screenByType[node.type] });
+        if (node.type === "signal") {
+          const rng = { ...state.rng };
+          const activeSignalEventId = SIGNAL_EVENTS[nextInt(rng, SIGNAL_EVENTS.length)].id;
+          set({ screen: "event", rng, activeSignalEventId, signalOutcome: null });
+          return;
+        }
+        set({ screen: "rest" });
       },
 
       resolveCombat: (outcome, finalPlayerHp, finalOverdrive) => {
@@ -345,32 +355,24 @@ export const useRunStore = create<RunStore>()(
         });
       },
 
-      // Сигнал: 50/50 взлом контейнера — кредиты или урон (Milestone A, единственное
-      // событие среза; пул из "найденных данных/аномалии/ловушки" — Milestone B).
-      resolveSignalHack: () => {
+      resolveSignalOption: (optionId) => {
         const state = get();
         const rng = { ...state.rng };
-        const success = nextInt(rng, 2) === 0;
-        set({ rng, signalOutcome: null });
-        if (success) {
-          set({
-            signalOutcome: {
-              kind: "success",
-              text: "Данные извлечены. Контейнер выдал кредитный пакет.",
-              creditsDelta: 20,
-              damage: 0,
-            },
-          });
+        const event = getSignalEventById(state.activeSignalEventId);
+        const resolution = resolveSignalOption(event, optionId, rng);
+        if (resolution.kind === "leave") {
+          set({ uiNotice: { id: Date.now(), kind: "system", text: resolution.notice } });
+          get().completeNode();
           return;
         }
-        set({
-          signalOutcome: {
-            kind: "damage",
-            text: "Контейнер выдал защитный разряд. Корпус получил повреждение.",
-            creditsDelta: 0,
-            damage: 8,
-          },
-        });
+        set({ rng, signalOutcome: resolution.outcome });
+      },
+
+      // Совместимость со старым EventScreen и сохранениями без activeSignalEventId.
+      resolveSignalHack: () => {
+        const event = getSignalEventById(get().activeSignalEventId);
+        const option = event.options.find((candidate) => candidate.kind === "chance");
+        if (option) get().resolveSignalOption(option.id);
       },
 
       acknowledgeSignalOutcome: () => {
@@ -395,8 +397,9 @@ export const useRunStore = create<RunStore>()(
       },
 
       skipSignal: () => {
-        set({ uiNotice: { id: Date.now(), kind: "system", text: "Сигнал проигнорирован. Маршрут без изменений." } });
-        get().completeNode();
+        const event = getSignalEventById(get().activeSignalEventId);
+        const option = event.options.find((candidate) => candidate.kind === "leave");
+        if (option) get().resolveSignalOption(option.id);
       },
 
       // injectorIds зеркалится вместе со снапшотом боя — Инъекторы расходуются
@@ -443,9 +446,9 @@ export const useRunStore = create<RunStore>()(
             ? state.resolvedNodeIds
             : [...state.resolvedNodeIds, node.id];
           if (node.next.length === 1) {
-            return { resolvedNodeIds, currentNodeId: node.next[0], screen: "map" };
+            return { resolvedNodeIds, currentNodeId: node.next[0], screen: "map", activeSignalEventId: null };
           }
-          return { resolvedNodeIds, screen: "map" };
+          return { resolvedNodeIds, screen: "map", activeSignalEventId: null };
         }),
 
       choose: (nextId) => set({ currentNodeId: nextId, screen: "map" }),

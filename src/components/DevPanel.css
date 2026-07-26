@@ -15,7 +15,7 @@
   align-items: center;
   gap: 0.4rem;
   padding: 0.25rem 0;
-  border-bottom: 1px solid rgba(139, 148, 163, 0.2);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 20%, transparent);
 }
 
 .dev-row.wrap {
