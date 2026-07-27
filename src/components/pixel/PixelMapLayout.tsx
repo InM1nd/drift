@@ -3,6 +3,7 @@ import { CreditsIcon, HullIcon, ThreatIcon } from "../icons";
 import { NODE_ICONS } from "../mapIcons";
 import { RoomBackdrop } from "../RoomBackdrop";
 import type { MapNodeType } from "../../types/run";
+import { routeLineState } from "./mapRouteLine";
 import "./PixelLayout.css";
 
 interface PixelMapNode {
@@ -89,11 +90,7 @@ export function PixelMapLayout({
 
           const sourceRect = source.getBoundingClientRect();
           const targetRect = target.getBoundingClientRect();
-          const state: MapRouteLine["state"] = node.id === currentNodeId
-            ? "active"
-            : resolvedNodeIds.includes(node.id)
-              ? "resolved"
-              : "default";
+          const state = routeLineState(node.id, nextId, currentNodeId, resolvedNodeIds);
           return [{
             key: `${node.id}-${nextId}`,
             x1: sourceRect.left + sourceRect.width / 2 - routeRect.left,
