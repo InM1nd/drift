@@ -18,7 +18,7 @@ export function SettingsPanel({ devTools }: SettingsPanelProps) {
       <div className="settings-section">
         <span className="settings-label">Обучение</span>
         <button className="secondary-button" onClick={resetOnboarding} type="button">
-          Повторить боевое обучение
+          Повторить обучение
         </button>
         <small>
           {onboarding.currentStep
