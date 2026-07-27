@@ -82,25 +82,31 @@
 }
 
 .pixel-map-header {
+  display: grid;
+  gap: 0.3rem;
+  width: min(100%, 62rem);
+}
+
+.pixel-map-title-row {
   position: relative;
   isolation: isolate;
-  width: min(100%, 62rem);
   display: grid;
   grid-template-columns: minmax(0, 1fr) 10rem;
-  grid-template-rows: auto auto;
-  gap: 0.12rem 0.5rem;
+  gap: 0.5rem;
   align-items: center;
-  min-height: 0;
-  height: clamp(4.5rem, 14dvh, 5.5rem);
+  min-height: 3.4rem;
   border: 0;
-  background: url("../../assets/pixel/map-header.png") center / 100% 100% no-repeat;
-  padding: 0.65rem 1.9rem 0.55rem 6.8rem;
-  box-shadow: none;
+  background:
+    url("../../assets/pixel/menu-button-left.png") left center / auto 100% no-repeat,
+    url("../../assets/pixel/menu-button-right.png") right center / auto 100% no-repeat,
+    url("../../assets/pixel/menu-button-repeat.png") center / auto 100% repeat-x,
+    transparent;
+  padding: 0.4rem 2.4rem;
   image-rendering: pixelated;
 }
 
 .pixel-map-title h1 {
-  margin: 0.15rem 0 0;
+  margin: 0.1rem 0 0;
   overflow: visible;
   color: var(--relic-bone);
   font-family: var(--pixel-display);
@@ -110,11 +116,8 @@
 }
 
 .pixel-map-vitals {
-  grid-row: 1 / 3;
-  grid-column: 2;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-self: stretch;
   align-items: center;
   gap: 0.18rem;
 }
@@ -143,12 +146,11 @@
 }
 
 .pixel-map-manifest {
-  grid-column: 1;
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-start;
   gap: 0.15rem 0.8rem;
-  padding-inline: 0;
+  padding-inline: 0.6rem;
   color: var(--relic-bone-soft);
   font-family: var(--mono);
   font-size: 0.56rem;
@@ -168,9 +170,11 @@
   height: 100%;
   min-height: 0;
   padding: 0.6rem 0.7rem 0.6rem 2.4rem;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border: clamp(0.9rem, 2.5vw, 1.35rem) solid transparent;
-  border-image: url("../../assets/pixel/map-frame.png") 108 / clamp(0.9rem, 2.5vw, 1.35rem) stretch;
+  border-image: url("../../assets/pixel/menu-frame-slice.png") 128 / clamp(0.9rem, 2.5vw, 1.35rem) / 0 round;
   background: color-mix(in srgb, var(--relic-bg) 34%, transparent);
   box-shadow: none;
 }
@@ -228,26 +232,45 @@
   position: relative;
   z-index: 2;
   display: grid;
-  gap: 0.18rem;
+  gap: 0.7rem;
   width: min(100%, 49rem);
-  height: 100%;
+  min-height: 100%;
   margin-inline: auto;
+  padding-block: 0.35rem;
 }
 
-.pixel-map-stage-6 .pixel-map-route { grid-template-rows: repeat(6, minmax(0, 1fr)); }
-.pixel-map-stage-7 .pixel-map-route { grid-template-rows: repeat(7, minmax(0, 1fr)); }
-.pixel-map-stage-8 .pixel-map-route { grid-template-rows: repeat(8, minmax(0, 1fr)); }
+.pixel-map-stage-6 .pixel-map-route { grid-template-rows: repeat(6, 4.5rem); min-height: 30.6rem; }
+.pixel-map-stage-7 .pixel-map-route { grid-template-rows: repeat(7, 4.5rem); min-height: 35.8rem; }
+.pixel-map-stage-8 .pixel-map-route { grid-template-rows: repeat(8, 4.5rem); min-height: 41rem; }
+
+.pixel-map-connections {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.pixel-map-connection {
+  stroke: color-mix(in srgb, var(--relic-bronze) 72%, var(--outline));
+  stroke-width: 3;
+  stroke-linecap: square;
+  opacity: 0.92;
+}
+
+.pixel-map-connection.resolved {
+  stroke: var(--relic-cyan);
+}
+
+.pixel-map-connection.active {
+  stroke: var(--relic-bronze-bright);
+  stroke-width: 4;
+}
 
 .pixel-map-route::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  top: 1.2rem;
-  bottom: 1.2rem;
-  left: 1.55rem;
-  width: 1px;
-  background: color-mix(in srgb, var(--relic-cyan) 46%, transparent);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--relic-bg) 72%, transparent);
+  content: none;
 }
 
 .pixel-map-layer {
@@ -257,7 +280,7 @@
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 0.65rem;
-  min-height: 0;
+  min-height: 4.5rem;
 }
 
 .pixel-map-layer:nth-child(even) .pixel-map-layer-nodes {
@@ -271,21 +294,22 @@
 .pixel-map-layer-token {
   display: grid;
   place-items: center;
-  width: min(3.1rem, 100%);
-  height: min(3.8rem, 100%);
-  max-height: 3.8rem;
+  width: min(3.7rem, 100%);
+  height: min(4.4rem, 100%);
+  max-height: 4.4rem;
   border: 0;
   background-position: center;
   background-repeat: no-repeat;
   background-size: contain;
   color: var(--relic-bone);
+  filter: drop-shadow(0 0 0.2rem color-mix(in srgb, var(--relic-cyan) 55%, transparent));
   image-rendering: pixelated;
 }
 
 .pixel-map-layer-token span {
   padding-top: 0.1rem;
   font-family: var(--pixel-display);
-  font-size: 0.5rem;
+  font-size: 0.64rem;
   text-shadow: 1px 0 var(--relic-bg), -1px 0 var(--relic-bg), 0 1px var(--relic-bg), 0 -1px var(--relic-bg);
 }
 
@@ -301,8 +325,8 @@
 .pixel-map-layer-nodes {
   display: flex;
   gap: 0.55rem;
-  height: min(3.2rem, 100%);
-  max-height: 3.2rem;
+  height: 3.65rem;
+  max-height: 3.65rem;
 }
 
 .pixel-map-node {
@@ -325,6 +349,21 @@
   font-size: 0.64rem;
   image-rendering: pixelated;
   text-transform: uppercase;
+  appearance: none;
+  text-align: left;
+}
+
+button.pixel-map-node.choice {
+  cursor: pointer;
+}
+
+button.pixel-map-node.choice:hover {
+  filter: brightness(1.14);
+}
+
+button.pixel-map-node.choice:focus-visible {
+  outline: 3px solid var(--relic-cyan);
+  outline-offset: 2px;
 }
 
 .pixel-map-node.locked {
@@ -392,11 +431,14 @@
   width: 100%;
 }
 
-.pixel-map-choices {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-  gap: 0.5rem;
+.pixel-map-hint {
   margin: 0;
+  color: var(--relic-bone-soft);
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
 }
 
 :root[data-visual-style="pixel"] .pixel-map-action {
@@ -838,11 +880,18 @@
 }
 
 @media (max-width: 40rem) {
-  .pixel-map-header {
+  .pixel-map-route {
+    gap: 0.5rem;
+  }
+
+  .pixel-map-stage-6 .pixel-map-route { grid-template-rows: repeat(6, 3.9rem); min-height: 26.9rem; }
+  .pixel-map-stage-7 .pixel-map-route { grid-template-rows: repeat(7, 3.9rem); min-height: 31.3rem; }
+  .pixel-map-stage-8 .pixel-map-route { grid-template-rows: repeat(8, 3.9rem); min-height: 35.7rem; }
+
+  .pixel-map-title-row {
     grid-template-columns: minmax(0, 1fr) 6.5rem;
-    height: 4.5rem;
-    min-height: 0;
-    padding: 0.5rem 0.9rem 0.45rem 3.5rem;
+    min-height: 2.9rem;
+    padding: 0.4rem 1.4rem;
   }
 
   .pixel-map-title h1 {
@@ -864,7 +913,7 @@
 
   .pixel-map-manifest {
     gap: 0.15rem 0.55rem;
-    padding-inline: 0;
+    padding-inline: 0.3rem;
     font-size: 0.43rem;
   }
 
@@ -886,12 +935,12 @@
   }
 
   .pixel-map-layer-token {
-    width: min(2.25rem, 100%);
-    height: min(2.85rem, 100%);
+    width: min(2.7rem, 100%);
+    height: min(3.35rem, 100%);
   }
 
   .pixel-map-layer-token span {
-    font-size: 0.42rem;
+    font-size: 0.52rem;
   }
 
   .pixel-map-route::before {
@@ -900,8 +949,8 @@
 
   .pixel-map-layer-nodes {
     gap: 0.4rem;
-    height: min(2.8rem, 100%);
-    max-height: 2.8rem;
+    height: 3.1rem;
+    max-height: 3.1rem;
   }
 
   .pixel-map-layer:nth-child(even) .pixel-map-layer-nodes,
