@@ -11,6 +11,9 @@ node_modules
 dist
 dist-ssr
 output/playwright/results/
+.playwright-cli/
+.playwright-mcp/
+drift-pages-production-*.png
 *.local
 
 # Editor directories and files
