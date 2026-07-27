@@ -180,9 +180,11 @@ PWA precache — 62 entries / 3144.62 KiB. Candidate Slow-4G (150 ms RTT, 1.6 Mb
 
 Локальный automation gate принят. Полный P6/RC остаётся blocked только на physical installed resume и real-device R9 evidence; P7 дополнительно требует внешний playtest.
 
-### GitHub Pages deployment candidate
+### GitHub Pages deployment evidence
 
-Кандидат для публичного `InM1nd/drift` сохраняет локальный Vite/PWA base `/`, а Pages workflow собирает с `VITE_BASE_PATH=/drift/` и публикует `dist` через official GitHub Pages actions только после typecheck, unit tests и lint. Чистая committed-сборка содержит 64 precache entries / 3243.28 KiB и остаётся в бюджете ≤3.5 MB; отличие от локальных 62 / 3144.62 KiB объясняется двумя защищёнными map PNG, staged deletion которых не включался без отдельного разрешения владельца. Внешний deploy в рамках подготовки не выполнялся; опубликованный `/drift/` должен пройти smoke install/offline/resume вместе с физическим R9 evidence.
+Публичная версия опубликована: <https://inm1nd.github.io/drift/>. Workflow `Deploy GitHub Pages` успешно завершился 2026-07-26 на main SHA `7d5761481d803a420707f7df8c20c2febc20395a` ([run 30221948188](https://github.com/InM1nd/drift/actions/runs/30221948188)); до upload `dist` он выполнил Linux `npm ci`, typecheck, unit tests, lint и Pages build с `VITE_BASE_PATH=/drift/`. Чистая committed-сборка содержит 64 precache entries / 3243.28 KiB и остаётся в бюджете ≤3.5 MB; отличие от локальных 62 / 3144.62 KiB объясняется двумя защищёнными map PNG, staged deletion которых не включался без отдельного разрешения владельца.
+
+Remote smoke 2026-07-27 на Chromium, 390×844: HTTPS entrypoint 200; русский CTA «НОВОЕ ПОГРУЖЕНИЕ» виден; manifest `start_url` и `scope` равны `/drift/`; все три PWA-иконки ответили 200; service worker контролирует страницу со scope `https://inm1nd.github.io/drift/`; offline reload снова показал CTA; console errors — 0. Это закрывает hosted PWA smoke, но не заменяет R9: нужны физическая установка, cold start и force-close resume на реальных iOS и Android устройствах.
 
 ### P7 / R9 external evidence gate
 
